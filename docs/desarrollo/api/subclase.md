@@ -13,6 +13,7 @@
 - Cada subclase pertenece a una `Clasess` existente; la categoría se obtiene de esa relación.
 - La respuesta exitosa usa `ApiResult<SubclaseResponse>`.
 - Los campos `codigo` de `Categoria`, `Clasess` y `Subclase` se manejan como `String` para conservar la composición jerárquica sin pérdidas de formato.
+- El listado y el detalle se almacenan en Redis; las operaciones de crear y actualizar invalidan ambas cachés.
 
 ## Código de subclase
 
@@ -41,6 +42,8 @@ GET /api/v1/subclases
 
 Devuelve `200 OK` con todas las subclases ordenadas por `codigo`. Si no existen registros, `data` es una lista vacía.
 
+La respuesta se almacena en la caché Redis `subclases:list:v1` con la clave `all`.
+
 ## Obtener subclase por ID
 
 ```http
@@ -48,6 +51,8 @@ GET /api/v1/subclases/{id}
 ```
 
 El parámetro `id` es un UUID. Devuelve `200 OK` con la subclase, su categoría y su `Clasess` relacionada. Si el UUID es inválido responde `400 Bad Request`; si no existe responde `404 Not Found`.
+
+La respuesta se almacena en la caché Redis `subclases:id:v1` usando el UUID como clave.
 
 Ejemplo de respuesta `200 OK`:
 
@@ -118,7 +123,7 @@ Solicitud:
 }
 ```
 
-El `id` debe ser un UUID existente. La actualización modifica únicamente el nombre; el código, la `Clasess` padre y la categoría permanecen sin cambios. Devuelve `200 OK` si se actualiza correctamente.
+El `id` debe ser un UUID existente. La actualización modifica únicamente el nombre; el código, la `Clasess` padre y la categoría permanecen sin cambios. Devuelve `200 OK` si se actualiza correctamente e invalida las cachés de listado y detalle.
 
 ## Persistencia
 

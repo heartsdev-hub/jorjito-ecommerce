@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -38,6 +40,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ClasessIntegrationTest {
 
     private static final String BASE_URL = "/api/v1/clasess";
+    private static final String LIST_CACHE = "clasess:list:v1";
+    private static final String DETAIL_CACHE = "clasess:id:v1";
 
     @Autowired
     private MockMvc mockMvc;
@@ -51,13 +55,18 @@ class ClasessIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private CacheManager cacheManager;
+
     @BeforeEach
     @AfterEach
     void cleanDatabase() {
+        clearCaches();
         clasessRepository.deleteAll();
         clasessRepository.flush();
         categoriaRepository.deleteAll();
         categoriaRepository.flush();
+        clearCaches();
     }
 
     @Test
@@ -126,6 +135,26 @@ class ClasessIntegrationTest {
     }
 
     @Test
+    @DisplayName("GET lista recupera Clasess desde Redis")
+    void findAll_usesRedisCache() throws Exception {
+        Categoria categoria = saveCategory("Audio", "10");
+        clasessRepository.saveAndFlush(new Clasess(null, "1010", "Audífonos", categoria, null, null));
+
+        mockMvc.perform(get(BASE_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].nombre").value("Audífonos"));
+
+        clasessRepository.deleteAll();
+        clasessRepository.flush();
+
+        mockMvc.perform(get(BASE_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].nombre").value("Audífonos"));
+
+        assertThat(cache(LIST_CACHE).get("all")).isNotNull();
+    }
+
+    @Test
     @DisplayName("GET por ID devuelve una Clasess existente")
     void findById_returnsExistingClass() throws Exception {
         Categoria categoria = saveCategory("Audio", "10");
@@ -148,6 +177,28 @@ class ClasessIntegrationTest {
     }
 
     @Test
+    @DisplayName("GET por ID recupera Clasess desde Redis")
+    void findById_usesRedisCache() throws Exception {
+        Categoria categoria = saveCategory("Audio", "10");
+        Clasess saved = clasessRepository.saveAndFlush(
+                new Clasess(null, "1010", "Audífonos", categoria, null, null)
+        );
+
+        mockMvc.perform(get(BASE_URL + "/" + saved.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nombre").value("Audífonos"));
+
+        clasessRepository.deleteAll();
+        clasessRepository.flush();
+
+        mockMvc.perform(get(BASE_URL + "/" + saved.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nombre").value("Audífonos"));
+
+        assertThat(cache(DETAIL_CACHE).get(saved.getId())).isNotNull();
+    }
+
+    @Test
     @DisplayName("PUT actualiza el nombre y conserva el código")
     void update_persistsNameAndKeepsCode() throws Exception {
         Categoria categoria = saveCategory("Audio", "10");
@@ -166,6 +217,48 @@ class ClasessIntegrationTest {
         Clasess updated = clasessRepository.findById(saved.getId()).orElseThrow();
         assertThat(updated.getNombre()).isEqualTo("Audífonos inalámbricos");
         assertThat(updated.getCodigo()).isEqualTo("1010");
+    }
+
+    @Test
+    @DisplayName("POST invalida la caché Redis de Clasess")
+    void create_evictsRedisCaches() throws Exception {
+        Categoria categoria = saveCategory("Audio", "10");
+        clasessRepository.saveAndFlush(new Clasess(null, "1010", "Audífonos", categoria, null, null));
+
+        mockMvc.perform(get(BASE_URL)).andExpect(status().isOk());
+        assertThat(cache(LIST_CACHE).get("all")).isNotNull();
+
+        mockMvc.perform(post(BASE_URL)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Mouse\",\"categoriaId\":\"" + categoria.getId() + "\"}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get(BASE_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(2));
+    }
+
+    @Test
+    @DisplayName("PUT invalida la caché Redis de detalle de Clasess")
+    void update_evictsRedisDetailCache() throws Exception {
+        Categoria categoria = saveCategory("Audio", "10");
+        Clasess saved = clasessRepository.saveAndFlush(
+                new Clasess(null, "1010", "Audífonos", categoria, null, null)
+        );
+
+        mockMvc.perform(get(BASE_URL + "/" + saved.getId())).andExpect(status().isOk());
+        assertThat(cache(DETAIL_CACHE).get(saved.getId())).isNotNull();
+
+        mockMvc.perform(put(BASE_URL + "/" + saved.getId())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Audífonos inalámbricos\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get(BASE_URL + "/" + saved.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nombre").value("Audífonos inalámbricos"));
     }
 
     @Test
@@ -213,6 +306,24 @@ class ClasessIntegrationTest {
 
     private Categoria saveCategory(String nombre, String codigo) {
         return categoriaRepository.saveAndFlush(new Categoria(null, nombre, codigo, null, null));
+    }
+
+    private Cache cache(String name) {
+        Cache cache = cacheManager.getCache(name);
+        assertThat(cache).as("La caché %s debe existir", name).isNotNull();
+        return cache;
+    }
+
+    private void clearCaches() {
+        Cache listCache = cacheManager.getCache(LIST_CACHE);
+        if (listCache != null) {
+            listCache.clear();
+        }
+
+        Cache detailCache = cacheManager.getCache(DETAIL_CACHE);
+        if (detailCache != null) {
+            detailCache.clear();
+        }
     }
 
     @Test

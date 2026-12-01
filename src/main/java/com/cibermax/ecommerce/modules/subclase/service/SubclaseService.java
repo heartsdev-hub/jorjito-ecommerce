@@ -11,6 +11,9 @@ import com.cibermax.ecommerce.modules.subclase.repository.SubclaseRepository;
 import com.cibermax.ecommerce.shared.exception.DuplicateResourceException;
 import com.cibermax.ecommerce.shared.exception.ResourceNotFoundException;
 import com.cibermax.ecommerce.shared.response.ApiResult;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +39,10 @@ public class SubclaseService {
         this.subclaseMapper = subclaseMapper;
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "subclases:list:v1", allEntries = true),
+            @CacheEvict(cacheNames = "subclases:id:v1", allEntries = true)
+    })
     @Transactional
     public ApiResult<SubclaseResponse> create(SubclaseCreateRequest request) {
         Clasess clasess = clasessRepository.findById(request.clasessId())
@@ -61,6 +68,11 @@ public class SubclaseService {
         );
     }
 
+    @Cacheable(
+            cacheNames = "subclases:list:v1",
+            key = "'all'",
+            sync = true
+    )
     @Transactional(readOnly = true)
     public ApiResult<List<SubclaseResponse>> findAll() {
         List<SubclaseResponse> subclases = subclaseRepository.findAllByOrderByCodigoAsc()
@@ -71,6 +83,11 @@ public class SubclaseService {
         return ApiResult.success("Subclases obtenidas correctamente", subclases);
     }
 
+    @Cacheable(
+            cacheNames = "subclases:id:v1",
+            key = "#p0",
+            sync = true
+    )
     @Transactional(readOnly = true)
     public ApiResult<SubclaseResponse> findById(UUID id) {
         Subclase subclase = subclaseRepository.findById(id)
@@ -84,6 +101,10 @@ public class SubclaseService {
         );
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "subclases:list:v1", allEntries = true),
+            @CacheEvict(cacheNames = "subclases:id:v1", allEntries = true)
+    })
     @Transactional
     public ApiResult<SubclaseResponse> update(UUID id, SubclaseUpdateRequest request) {
         Subclase subclase = subclaseRepository.findById(id)

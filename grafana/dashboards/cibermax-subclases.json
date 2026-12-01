@@ -1,0 +1,88 @@
+{
+  "uid": "cibermax-subclases",
+  "title": "CiberMax - Subclases",
+  "tags": ["cibermax", "subclases", "api"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {"from": "now-2m", "to": "now"},
+  "templating": {
+    "list": [
+      {"name": "method", "label": "Método", "type": "query", "query": "label_values(http_server_requests_seconds_count{uri=~\"/api/v1/subclases.*\"},method)", "includeAll": true, "multi": true, "allValue": ".*", "current": {"text": "Todos", "value": "$__all"}},
+      {"name": "uri", "label": "Endpoint", "type": "query", "query": "label_values(http_server_requests_seconds_count{uri=~\"/api/v1/subclases.*\"},uri)", "includeAll": true, "multi": true, "allValue": "/api/v1/subclases.*", "current": {"text": "Todos", "value": "$__all"}},
+      {"name": "status", "label": "Estado", "type": "custom", "query": "2xx,3xx,4xx,5xx", "includeAll": true, "multi": true, "allValue": ".*", "current": {"text": "Todos", "value": "$__all"}}
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Peticiones por segundo por endpoint",
+      "type": "timeseries",
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum by (uri, method) (rate(http_server_requests_seconds_count{uri=~\"$uri\",method=~\"$method\",status=~\"$status\"}[5m]))", "legendFormat": "{{method}} {{uri}}"}]
+    },
+    {
+      "id": 2,
+      "title": "Solicitudes acumuladas",
+      "type": "timeseries",
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum by (uri, method) (increase(http_server_requests_seconds_count{uri=~\"$uri\",method=~\"$method\",status=~\"$status\"}[$__range]))", "legendFormat": "{{method}} {{uri}}"}]
+    },
+    {
+      "id": 3,
+      "title": "Latencia promedio",
+      "type": "timeseries",
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 9},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "ms"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "1000 * sum by (uri, method) (rate(http_server_requests_seconds_sum{uri=~\"$uri\",method=~\"$method\",status=~\"$status\"}[5m])) / clamp_min(sum by (uri, method) (rate(http_server_requests_seconds_count{uri=~\"$uri\",method=~\"$method\",status=~\"$status\"}[5m])), 1e-9)", "legendFormat": "{{method}} {{uri}}"}]
+    },
+    {
+      "id": 4,
+      "title": "Latencia p95 y p99",
+      "type": "timeseries",
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 9},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "ms"}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{uri=~\"$uri\",method=~\"$method\",status=~\"$status\"}[5m])))", "legendFormat": "p95"},
+        {"refId": "B", "expr": "1000 * histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{uri=~\"$uri\",method=~\"$method\",status=~\"$status\"}[5m])))", "legendFormat": "p99"}
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Respuestas por estado",
+      "type": "timeseries",
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 18},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "sum by (status) (rate(http_server_requests_seconds_count{uri=~\"$uri\",method=~\"$method\",status=~\"$status\"}[5m]))", "legendFormat": "HTTP {{status}}"}]
+    },
+    {
+      "id": 6,
+      "title": "Tasa de error",
+      "type": "stat",
+      "gridPos": {"h": 9, "w": 6, "x": 12, "y": 18},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100}, "overrides": []},
+      "targets": [{"refId": "A", "expr": "100 * sum(rate(http_server_requests_seconds_count{uri=~\"$uri\",method=~\"$method\",status=~\"4..|5..\"}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count{uri=~\"$uri\",method=~\"$method\",status=~\"$status\"}[5m])), 1e-9)"}]
+    },
+    {
+      "id": 7,
+      "title": "Caché de Subclases",
+      "type": "timeseries",
+      "gridPos": {"h": 9, "w": 6, "x": 18, "y": 18},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "sum by (cache) (rate(cache_gets_total{cache=~\"subclases:.*\",result=\"hit\"}[5m]))", "legendFormat": "Hit {{cache}}"},
+        {"refId": "B", "expr": "sum by (cache) (rate(cache_gets_total{cache=~\"subclases:.*\",result=\"miss\"}[5m]))", "legendFormat": "Miss {{cache}}"}
+      ]
+    }
+  ]
+}

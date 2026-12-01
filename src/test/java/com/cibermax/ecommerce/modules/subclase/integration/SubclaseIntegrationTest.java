@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -38,6 +40,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SubclaseIntegrationTest {
 
     private static final String BASE_URL = "/api/v1/subclases";
+    private static final String LIST_CACHE = "subclases:list:v1";
+    private static final String DETAIL_CACHE = "subclases:id:v1";
 
     @Autowired
     private MockMvc mockMvc;
@@ -51,15 +55,20 @@ class SubclaseIntegrationTest {
     @Autowired
     private SubclaseRepository subclaseRepository;
 
+    @Autowired
+    private CacheManager cacheManager;
+
     @BeforeEach
     @AfterEach
     void cleanDatabase() {
+        clearCaches();
         subclaseRepository.deleteAll();
         subclaseRepository.flush();
         clasessRepository.deleteAll();
         clasessRepository.flush();
         categoriaRepository.deleteAll();
         categoriaRepository.flush();
+        clearCaches();
     }
 
     @Test
@@ -173,6 +182,28 @@ class SubclaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("GET lista recupera subclases desde Redis")
+    void findAll_usesRedisCache() throws Exception {
+        Clasess clasess = saveClasess("Audio", "10", "Audífonos", "1010");
+        subclaseRepository.saveAndFlush(
+                new Subclase(null, "101010", "Inalámbricos", clasess, null, null)
+        );
+
+        mockMvc.perform(get(BASE_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].nombre").value("Inalámbricos"));
+
+        subclaseRepository.deleteAll();
+        subclaseRepository.flush();
+
+        mockMvc.perform(get(BASE_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].nombre").value("Inalámbricos"));
+
+        assertThat(cache(LIST_CACHE).get("all")).isNotNull();
+    }
+
+    @Test
     @DisplayName("GET por ID devuelve una subclase con su jerarquía")
     void findById_returnsExistingSubclase() throws Exception {
         Clasess clasess = saveClasess("Audio", "10", "Audífonos", "1010");
@@ -206,6 +237,28 @@ class SubclaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("GET por ID recupera subclase desde Redis")
+    void findById_usesRedisCache() throws Exception {
+        Clasess clasess = saveClasess("Audio", "10", "Audífonos", "1010");
+        Subclase saved = subclaseRepository.saveAndFlush(
+                new Subclase(null, "101010", "Inalámbricos", clasess, null, null)
+        );
+
+        mockMvc.perform(get(BASE_URL + "/" + saved.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nombre").value("Inalámbricos"));
+
+        subclaseRepository.deleteAll();
+        subclaseRepository.flush();
+
+        mockMvc.perform(get(BASE_URL + "/" + saved.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nombre").value("Inalámbricos"));
+
+        assertThat(cache(DETAIL_CACHE).get(saved.getId())).isNotNull();
+    }
+
+    @Test
     @DisplayName("PUT actualiza el nombre y conserva código y jerarquía")
     void update_persistsNameAndKeepsCodeAndHierarchy() throws Exception {
         Clasess clasess = saveClasess("Audio", "10", "Audífonos", "1010");
@@ -227,6 +280,50 @@ class SubclaseIntegrationTest {
         assertThat(updated.getNombre()).isEqualTo("Audífonos inalámbricos");
         assertThat(updated.getCodigo()).isEqualTo("101010");
         assertThat(updated.getClasess().getId()).isEqualTo(clasess.getId());
+    }
+
+    @Test
+    @DisplayName("POST invalida la caché Redis de subclases")
+    void create_evictsRedisCaches() throws Exception {
+        Clasess clasess = saveClasess("Audio", "10", "Audífonos", "1010");
+        subclaseRepository.saveAndFlush(
+                new Subclase(null, "101010", "Inalámbricos", clasess, null, null)
+        );
+
+        mockMvc.perform(get(BASE_URL)).andExpect(status().isOk());
+        assertThat(cache(LIST_CACHE).get("all")).isNotNull();
+
+        mockMvc.perform(post(BASE_URL)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Bluetooth\",\"clasessId\":\"" + clasess.getId() + "\"}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get(BASE_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(2));
+    }
+
+    @Test
+    @DisplayName("PUT invalida la caché Redis de detalle de subclases")
+    void update_evictsRedisDetailCache() throws Exception {
+        Clasess clasess = saveClasess("Audio", "10", "Audífonos", "1010");
+        Subclase saved = subclaseRepository.saveAndFlush(
+                new Subclase(null, "101010", "Inalámbricos", clasess, null, null)
+        );
+
+        mockMvc.perform(get(BASE_URL + "/" + saved.getId())).andExpect(status().isOk());
+        assertThat(cache(DETAIL_CACHE).get(saved.getId())).isNotNull();
+
+        mockMvc.perform(put(BASE_URL + "/" + saved.getId())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Audífonos inalámbricos\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get(BASE_URL + "/" + saved.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.nombre").value("Audífonos inalámbricos"));
     }
 
     @Test
@@ -279,5 +376,23 @@ class SubclaseIntegrationTest {
         return clasessRepository.saveAndFlush(
                 new Clasess(null, codigo, nombre, categoria, null, null)
         );
+    }
+
+    private Cache cache(String name) {
+        Cache cache = cacheManager.getCache(name);
+        assertThat(cache).as("La caché %s debe existir", name).isNotNull();
+        return cache;
+    }
+
+    private void clearCaches() {
+        Cache listCache = cacheManager.getCache(LIST_CACHE);
+        if (listCache != null) {
+            listCache.clear();
+        }
+
+        Cache detailCache = cacheManager.getCache(DETAIL_CACHE);
+        if (detailCache != null) {
+            detailCache.clear();
+        }
     }
 }

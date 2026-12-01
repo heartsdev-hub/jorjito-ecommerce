@@ -13,6 +13,7 @@
 - Cada `Clasess` pertenece a una categoría existente mediante `categoriaId`.
 - La respuesta exitosa usa `ApiResult<ClasessResponse>`.
 - El campo `codigo` se maneja como `String` y conserva la composición jerárquica.
+- El listado y el detalle se almacenan en Redis; las operaciones de crear y actualizar invalidan ambas cachés.
 
 ## Código de clase
 
@@ -74,6 +75,8 @@ GET /api/v1/clasess
 
 Devuelve `200 OK` con una lista ordenada por `codigo` ascendente. Si no existen registros, `data` es una lista vacía.
 
+La respuesta se almacena en la caché Redis `clasess:list:v1` con la clave `all`.
+
 ## Obtener Clasess por ID
 
 ```http
@@ -81,6 +84,8 @@ GET /api/v1/clasess/{id}
 ```
 
 El parámetro `id` es un UUID. Devuelve `200 OK` si existe o `404 Not Found` cuando no se encuentra la Clasess.
+
+La respuesta se almacena en la caché Redis `clasess:id:v1` usando el UUID como clave.
 
 ## DTO para actualizar
 
@@ -107,7 +112,7 @@ Solicitud:
 }
 ```
 
-Devuelve `200 OK` con la Clasess actualizada. El nombre no puede duplicarse dentro de la misma categoría.
+Devuelve `200 OK` con la Clasess actualizada. El nombre no puede duplicarse dentro de la misma categoría. La actualización invalida las cachés de listado y detalle.
 
 ## Persistencia
 

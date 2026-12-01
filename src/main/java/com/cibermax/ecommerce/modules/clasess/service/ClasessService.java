@@ -11,10 +11,14 @@ import com.cibermax.ecommerce.modules.clasess.repository.ClasessRepository;
 import com.cibermax.ecommerce.shared.exception.DuplicateResourceException;
 import com.cibermax.ecommerce.shared.exception.ResourceNotFoundException;
 import com.cibermax.ecommerce.shared.response.ApiResult;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class ClasessService {
@@ -35,6 +39,10 @@ public class ClasessService {
         this.clasessMapper = clasessMapper;
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "clasess:list:v1", allEntries = true),
+            @CacheEvict(cacheNames = "clasess:id:v1", allEntries = true)
+    })
     @Transactional
     public ApiResult<ClasessResponse> create(ClasessCreateRequest request) {
         Categoria categoria = categoriaRepository.findById(request.categoriaId())
@@ -60,6 +68,11 @@ public class ClasessService {
         );
     }
 
+    @Cacheable(
+            cacheNames = "clasess:list:v1",
+            key = "'all'",
+            sync = true
+    )
     @Transactional(readOnly = true)
     public ApiResult<List<ClasessResponse>> findAll() {
         List<ClasessResponse> classes = clasessRepository.findAllByOrderByCodigoAsc()
@@ -70,8 +83,13 @@ public class ClasessService {
         return ApiResult.success("Clasess obtenidas correctamente", classes);
     }
 
+    @Cacheable(
+            cacheNames = "clasess:id:v1",
+            key = "#p0",
+            sync = true
+    )
     @Transactional(readOnly = true)
-    public ApiResult<ClasessResponse> findById(java.util.UUID id) {
+    public ApiResult<ClasessResponse> findById(UUID id) {
         Clasess clase = clasessRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No se encontró la Clasess con id: " + id
@@ -83,8 +101,12 @@ public class ClasessService {
         );
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "clasess:list:v1", allEntries = true),
+            @CacheEvict(cacheNames = "clasess:id:v1", allEntries = true)
+    })
     @Transactional
-    public ApiResult<ClasessResponse> update(java.util.UUID id, ClasessUpdateRequest request) {
+    public ApiResult<ClasessResponse> update(UUID id, ClasessUpdateRequest request) {
         Clasess clase = clasessRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No se encontró la Clasess con id: " + id

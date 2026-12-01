@@ -1,0 +1,232 @@
+{
+  "uid": "cibermax-general",
+  "title": "CiberMax - Monitoreo General",
+  "tags": ["cibermax", "spring-boot", "observability"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-2m",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "job",
+        "label": "Job",
+        "type": "query",
+        "query": "label_values(http_server_requests_seconds_count, job)",
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "text": "spring-boot",
+          "value": "spring-boot"
+        }
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Memoria JVM usada y máxima",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "bytes"}, "overrides": []},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(jvm_memory_used_bytes{job=~\"$job\",area=\"heap\"})",
+          "legendFormat": "Heap usada"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(jvm_memory_max_bytes{job=~\"$job\",area=\"heap\"})",
+          "legendFormat": "Heap máxima"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(jvm_memory_used_bytes{job=~\"$job\",area=\"nonheap\"})",
+          "legendFormat": "Non-heap usada"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Utilización de heap",
+      "type": "gauge",
+      "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 70}, {"color": "red", "value": 90}]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum(jvm_memory_used_bytes{job=~\"$job\",area=\"heap\"}) / clamp_min(sum(jvm_memory_max_bytes{job=~\"$job\",area=\"heap\"}), 1)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "CPU del proceso y del sistema",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 6, "x": 18, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit"}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "process_cpu_usage{job=~\"$job\"}", "legendFormat": "Proceso Java"},
+        {"refId": "B", "expr": "system_cpu_usage{job=~\"$job\"}", "legendFormat": "Sistema"}
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Hilos activos",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "jvm_threads_live_threads{job=~\"$job\"}", "legendFormat": "Activos"},
+        {"refId": "B", "expr": "jvm_threads_peak_threads{job=~\"$job\"}", "legendFormat": "Pico"}
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Garbage Collection",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "sum(rate(jvm_gc_pause_seconds_sum{job=~\"$job\"}[5m]))", "legendFormat": "Tiempo pausado"},
+        {"refId": "B", "expr": "sum(rate(jvm_gc_pause_seconds_count{job=~\"$job\"}[5m]))", "legendFormat": "Pausas por segundo"}
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Actividad de la aplicación",
+      "type": "stat",
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "process_uptime_seconds{job=~\"$job\"}"}
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Peticiones HTTP por segundo",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=~\"$job\",uri!~\"/actuator.*\"}[5m]))",
+          "legendFormat": "HTTP {{status}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Latencia promedio HTTP",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "ms"}, "overrides": []},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * sum(rate(http_server_requests_seconds_sum{job=~\"$job\",uri!~\"/actuator.*\"}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count{job=~\"$job\",uri!~\"/actuator.*\"}[5m])), 1e-9)",
+          "legendFormat": "Promedio"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Latencia p95 y p99 HTTP",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "ms"}, "overrides": []},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=~\"$job\",uri!~\"/actuator.*\"}[5m])))",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "B",
+          "expr": "1000 * histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=~\"$job\",uri!~\"/actuator.*\"}[5m])))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Errores HTTP",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "sum(rate(http_server_requests_seconds_count{job=~\"$job\",status=~\"4..\",uri!~\"/actuator.*\"}[5m]))", "legendFormat": "4xx"},
+        {"refId": "B", "expr": "sum(rate(http_server_requests_seconds_count{job=~\"$job\",status=~\"5..\",uri!~\"/actuator.*\"}[5m]))", "legendFormat": "5xx"}
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Pool de conexiones PostgreSQL",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 32},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "hikaricp_connections_active{job=~\"$job\"}", "legendFormat": "Activas"},
+        {"refId": "B", "expr": "hikaricp_connections_idle{job=~\"$job\"}", "legendFormat": "Inactivas"},
+        {"refId": "C", "expr": "hikaricp_connections_pending{job=~\"$job\"}", "legendFormat": "Pendientes"},
+        {"refId": "D", "expr": "hikaricp_connections_max{job=~\"$job\"}", "legendFormat": "Máximo"}
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Caché: aciertos y fallos",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 32},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "sum by (cache) (rate(cache_gets_total{job=~\"$job\",result=\"hit\"}[5m]))", "legendFormat": "Hit {{cache}}"},
+        {"refId": "B", "expr": "sum by (cache) (rate(cache_gets_total{job=~\"$job\",result=\"miss\"}[5m]))", "legendFormat": "Miss {{cache}}"}
+      ]
+    }
+  ]
+}
