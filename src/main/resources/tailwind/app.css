@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@source "../templates";
+
+@theme {
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --color-ciber-night: #15161d;
+    --color-ciber-panel: #1d1e27;
+    --color-ciber-border: #343642;
+    --color-ciber-muted: #8d9ab8;
+    --color-ciber-label: #b9c9ed;
+    --color-ciber-blue: #2f78d5;
+    --color-ciber-blue-hover: #3b86e8;
+}
+
+@layer base {
+    html {
+        color-scheme: dark;
+    }
+
+    body {
+        min-width: 320px;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+}
+
+@layer components {
+    .login-ambient {
+        background:
+            radial-gradient(circle at 50% -12%, rgba(70, 89, 153, 0.2), transparent 34rem),
+            radial-gradient(circle at 9% 80%, rgba(38, 88, 150, 0.12), transparent 19rem),
+            var(--color-ciber-night);
+    }
+
+    .login-card {
+        background: linear-gradient(145deg, rgba(31, 32, 42, 0.98), rgba(26, 27, 35, 0.98));
+        border: 1px solid rgba(255, 255, 255, 0.045);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .brand-mark {
+        background: linear-gradient(135deg, #f59bb9 3%, #8b5cf6 45%, #2f8de4 95%);
+        box-shadow: 0 0 18px rgba(91, 117, 231, 0.28);
+        clip-path: polygon(32% 0, 58% 0, 45% 38%, 69% 38%, 49% 100%, 23% 100%, 36% 60%, 12% 60%);
+    }
+
+    .login-input {
+        background: rgba(25, 26, 34, 0.72);
+        border: 1px solid var(--color-ciber-border);
+        transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .login-input:hover {
+        background: rgba(29, 30, 40, 0.9);
+    }
+
+    .login-input:focus {
+        background: rgba(29, 30, 40, 0.96);
+        border-color: var(--color-ciber-blue);
+        box-shadow: 0 0 0 3px rgba(47, 120, 213, 0.2);
+        outline: none;
+    }
+
+    .login-button {
+        background: linear-gradient(135deg, var(--color-ciber-blue), #2869bd);
+        box-shadow: 0 10px 22px rgba(47, 120, 213, 0.2);
+        transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .login-button:hover {
+        background: linear-gradient(135deg, var(--color-ciber-blue-hover), #3478d0);
+        box-shadow: 0 13px 26px rgba(47, 120, 213, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .login-button:active {
+        transform: translateY(0);
+    }
+
+}

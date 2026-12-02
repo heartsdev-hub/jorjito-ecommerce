@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empleados | CiberMax</title>
+</head>
+<body>
+<main>
+    <h1>Empleados</h1>
+    <a th:href="@{/empleados/nuevo}" href="/empleados/nuevo">Registrar empleado</a>
+    <p th:if="${success}" th:text="${success}" role="status"></p>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Nombres</th>
+            <th>Apellidos</th>
+            <th>Documento</th>
+            <th>Correo</th>
+            <th>Roles</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="empleado : ${empleados.content}">
+            <td th:text="${empleado.nombres}"></td>
+            <td th:text="${empleado.apellidos}"></td>
+            <td th:text="${empleado.tipoDocumento + ' ' + empleado.numeroDocumento}"></td>
+            <td th:text="${empleado.email}"></td>
+            <td th:text="${empleado.roles}"></td>
+            <td th:text="${empleado.active ? 'Activo' : 'Desactivado'}"></td>
+            <td>
+                <a th:href="@{/empleados/{id}(id=${empleado.id})}">Ver detalle</a>
+                <a th:href="@{/empleados/{id}/editar(id=${empleado.id})}">Editar</a>
+                <form th:if="${empleado.active}" th:action="@{/empleados/{id}/desactivar(id=${empleado.id})}" method="post">
+                    <button type="submit">Desactivar</button>
+                </form>
+                <form th:unless="${empleado.active}" th:action="@{/empleados/{id}/activar(id=${empleado.id})}" method="post">
+                    <button type="submit">Activar</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${empleados.empty}">
+            <td colspan="7">No hay empleados registrados.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

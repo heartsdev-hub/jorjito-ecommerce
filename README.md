@@ -379,3 +379,37 @@ Agregar las siguientes reglas a `.gitignore`:
 ```
 
 Mantener el archivo `.env.example` únicamente con valores de referencia.
+
+## Tailwind CSS v4
+
+El proyecto utiliza Tailwind CSS v4 junto con CSS propio para los componentes visuales que requieren identidad de marca. El login consume el CSS compilado desde `src/main/resources/static/css/tailwind.css`; no utiliza CDN.
+
+### Desarrollo
+
+Instalar las dependencias frontend:
+
+```bash
+npm install
+```
+
+Ejecutar Tailwind en modo observación:
+
+```bash
+npm run dev
+```
+
+### Producción
+
+Generar el CSS minificado:
+
+```bash
+npm run build
+```
+
+La fase `generate-resources` de Maven ejecuta automáticamente `npm run build`, por lo que también se genera al compilar:
+
+```bash
+mvn clean package
+```
+
+En Windows PowerShell se pueden utilizar los mismos comandos con `npm.cmd` y `mvnw.cmd` cuando corresponda.
