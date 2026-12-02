@@ -3,10 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detalle del empleado | CiberMax</title>
+    <title>Detalle del empleado | Tienda Jack</title>
+    <link rel="stylesheet" th:href="@{/css/tailwind.css}" href="/css/tailwind.css">
 </head>
-<body>
-<main>
+<body class="admin-shell min-h-screen" data-theme="dark">
+<div class="flex min-h-screen flex-col lg:flex-row">
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar}"></aside>
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/admin-header :: header}"></header>
+<main class="flex-1 px-5 py-7 lg:px-7">
     <h1>Detalle del empleado</h1>
     <p th:if="${success}" th:text="${success}" role="status"></p>
     <p th:if="${error}" th:text="${error}" role="alert"></p>
@@ -62,5 +67,9 @@
     </ul>
     <a th:href="@{/empleados}" href="/empleados">Volver</a>
 </main>
+<footer th:replace="~{fragments/admin-footer :: footer}"></footer>
+</div>
+</div>
+<script th:src="@{/js/admin-shell.js}" src="/js/admin-shell.js"></script>
 </body>
 </html>

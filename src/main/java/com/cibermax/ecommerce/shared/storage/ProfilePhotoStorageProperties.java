@@ -10,7 +10,15 @@ public record ProfilePhotoStorageProperties(
 ) {
 
     public ProfilePhotoStorageProperties {
-        directory = directory == null || directory.isBlank() ? "uploads/profile" : directory;
+        if (directory == null || directory.isBlank() || containsControlCharacter(directory)) {
+            directory = "uploads/profile";
+        } else {
+            directory = directory.trim();
+        }
         maxFileSize = maxFileSize == null ? DataSize.ofMegabytes(5) : maxFileSize;
+    }
+
+    private static boolean containsControlCharacter(String value) {
+        return value.chars().anyMatch(Character::isISOControl);
     }
 }

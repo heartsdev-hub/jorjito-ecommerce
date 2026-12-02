@@ -1,0 +1,33 @@
+<aside th:fragment="sidebar" class="admin-sidebar flex w-full shrink-0 flex-col border-b lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r" aria-label="Menú administrativo">
+    <div class="flex h-[72px] items-center justify-between px-5">
+        <a class="inline-flex items-center gap-2 text-xl font-bold tracking-tight" th:href="@{/admin/menu}">
+            <span class="admin-collapse-target">Tienda Jack</span>
+        </a>
+        <button class="admin-icon-button hidden lg:inline-flex" type="button" data-sidebar-toggle aria-label="Contraer menú" aria-pressed="false">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M10 8.5 13.5 12 10 15.5"></path></svg>
+        </button>
+    </div>
+    <nav class="flex-1 space-y-6 px-3 py-5" aria-label="Navegación principal">
+        <section>
+            <p class="admin-section-label admin-collapse-target px-3">Principal</p>
+            <a class="admin-nav-link admin-nav-link-active mt-2" th:href="@{/admin/menu}">
+                <span class="inline-flex items-center gap-3"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg><span class="admin-collapse-target">Dashboard</span></span>
+            </a>
+        </section>
+        <section>
+            <p class="admin-section-label admin-collapse-target px-3">Gestión</p>
+            <div class="mt-2 space-y-1">
+                <details class="admin-menu-group" open>
+                    <summary class="admin-nav-link cursor-pointer list-none"><span class="inline-flex items-center gap-3"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4-8-4Z"></path><path d="m4 12 8 4 8-4M4 17l8 4 8-4"></path></svg><span class="admin-collapse-target">Catálogos</span></span><svg class="admin-collapse-target h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+                    <div class="admin-submenu ml-8 mt-1 space-y-1 border-l pl-3"><a class="admin-submenu-link" href="#">Productos</a><a class="admin-submenu-link" href="#">Categorías</a><a class="admin-submenu-link" href="#">Marcas</a><a class="admin-submenu-link" href="#">Clases</a><a class="admin-submenu-link" href="#">Subclases</a></div>
+                </details>
+                <details class="admin-menu-group" open>
+                    <summary class="admin-nav-link cursor-pointer list-none"><span class="inline-flex items-center gap-3"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-3A4.5 4.5 0 0 0 4 18.5V20"></path><circle cx="10" cy="7" r="3"></circle><path d="M16 4.5a3 3 0 0 1 0 5.8M20 20v-1.5a4.5 4.5 0 0 0-3-4.24"></path></svg><span class="admin-collapse-target">Usuarios</span></span><svg class="admin-collapse-target h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
+                    <div class="admin-submenu ml-8 mt-1 space-y-1 border-l pl-3"><a class="admin-submenu-link" th:href="@{/empleados}">Empleados</a><a class="admin-submenu-link" href="#">Clientes</a></div>
+                </details>
+                <a class="admin-nav-link" href="#"><span class="inline-flex items-center gap-3"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18H6z"></path><path d="M9 7h6M9 11h6M9 15h4"></path></svg><span class="admin-collapse-target">Pedidos</span></span></a>
+                <a class="admin-nav-link" href="#"><span class="inline-flex items-center gap-3"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V5M4 19h16"></path><path d="m7 15 3-4 3 2 5-6"></path></svg><span class="admin-collapse-target">Ventas</span></span></a>
+            </div>
+        </section>
+    </nav>
+</aside>

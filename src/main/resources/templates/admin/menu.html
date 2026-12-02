@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Tienda Jack | Panel administrativo</title>
+    <link rel="stylesheet" th:href="@{/css/tailwind.css}" href="/css/tailwind.css">
+</head>
+<body class="admin-shell min-h-screen" data-theme="dark">
+<div class="flex min-h-screen flex-col lg:flex-row">
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar}"></aside>
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/admin-header :: header}"></header>
+        <main class="flex flex-1 flex-col px-5 py-7 lg:px-7">
+            <div class="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><p class="mb-2 text-sm font-medium text-blue-300">Panel administrativo</p><h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Tienda Jack</h1><p class="mt-2 max-w-xl text-sm text-[var(--admin-muted)]">Selecciona una sección del menú para comenzar a gestionar tu tienda.</p></div><p class="text-sm text-[var(--admin-muted)]">Inicio <span class="px-2">›</span> Tienda Jack</p></div>
+            <section class="admin-empty-state flex flex-1 items-center justify-center rounded-xl border px-6 py-16 text-center" aria-label="Contenido del panel"><div class="max-w-md"><div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/15 text-blue-300"><svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-13Z"></path><path d="M8 7h8M8 11h8M8 15h5"></path></svg></div><h2 class="mt-5 text-lg font-semibold">Selecciona una opción</h2><p class="mt-2 text-sm leading-6 text-[var(--admin-muted)]">El contenido de cada módulo aparecerá aquí cuando selecciones una opción del menú lateral.</p></div></section>
+        </main>
+        <footer th:replace="~{fragments/admin-footer :: footer}"></footer>
+    </div>
+</div>
+<script th:src="@{/js/admin-shell.js}" src="/js/admin-shell.js"></script>
+</body>
+</html>

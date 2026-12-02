@@ -3,51 +3,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Empleados | CiberMax</title>
+    <title>Empleados | Tienda Jack</title>
+    <link rel="stylesheet" th:href="@{/css/tailwind.css}" href="/css/tailwind.css">
 </head>
-<body>
-<main>
-    <h1>Empleados</h1>
-    <a th:href="@{/empleados/nuevo}" href="/empleados/nuevo">Registrar empleado</a>
-    <p th:if="${success}" th:text="${success}" role="status"></p>
-    <p th:if="${error}" th:text="${error}" role="alert"></p>
+<body class="admin-shell min-h-screen" data-theme="dark">
+<div class="flex min-h-screen flex-col lg:flex-row">
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar}"></aside>
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/admin-header :: header}"></header>
 
-    <table>
-        <thead>
-        <tr>
-            <th>Nombres</th>
-            <th>Apellidos</th>
-            <th>Documento</th>
-            <th>Correo</th>
-            <th>Roles</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="empleado : ${empleados.content}">
-            <td th:text="${empleado.nombres}"></td>
-            <td th:text="${empleado.apellidos}"></td>
-            <td th:text="${empleado.tipoDocumento + ' ' + empleado.numeroDocumento}"></td>
-            <td th:text="${empleado.email}"></td>
-            <td th:text="${empleado.roles}"></td>
-            <td th:text="${empleado.active ? 'Activo' : 'Desactivado'}"></td>
-            <td>
-                <a th:href="@{/empleados/{id}(id=${empleado.id})}">Ver detalle</a>
-                <a th:href="@{/empleados/{id}/editar(id=${empleado.id})}">Editar</a>
-                <form th:if="${empleado.active}" th:action="@{/empleados/{id}/desactivar(id=${empleado.id})}" method="post">
-                    <button type="submit">Desactivar</button>
-                </form>
-                <form th:unless="${empleado.active}" th:action="@{/empleados/{id}/activar(id=${empleado.id})}" method="post">
-                    <button type="submit">Activar</button>
-                </form>
-            </td>
-        </tr>
-        <tr th:if="${empleados.empty}">
-            <td colspan="7">No hay empleados registrados.</td>
-        </tr>
-        </tbody>
-    </table>
-</main>
+        <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-[1600px]">
+                <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                        <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">Usuarios</p>
+                        <h1 class="text-2xl font-semibold tracking-tight text-[var(--admin-foreground)] sm:text-3xl">Empleados</h1>
+                        <p class="mt-2 text-sm text-[var(--admin-muted)]">Administra el equipo, sus roles y el estado de sus cuentas.</p>
+                    </div>
+                    <a class="inline-flex items-center justify-center gap-2 rounded-lg bg-rose-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-rose-500/20 transition hover:bg-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-300" th:href="@{/empleados/nuevo}" href="/empleados/nuevo">
+                        <span class="text-lg leading-none">+</span>
+                        Agregar empleado
+                    </a>
+                </div>
+
+                <p th:if="${success}" class="mb-4 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200" th:text="${success}" role="status"></p>
+                <p th:if="${error}" class="mb-4 rounded-lg border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200" th:text="${error}" role="alert"></p>
+
+                <section class="employee-page-card overflow-hidden rounded-xl border" aria-labelledby="empleados-title">
+                    <div class="flex flex-col gap-4 border-b border-[var(--admin-border)] p-4 xl:flex-row xl:items-center xl:justify-between">
+                        <h2 id="empleados-title" class="sr-only">Listado de empleados</h2>
+                        <label class="employee-search flex h-10 w-full max-w-sm items-center gap-3 rounded-lg border px-3.5" for="employee-search">
+                            <svg class="h-4 w-4 shrink-0 text-[var(--admin-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                            <input id="employee-search" class="min-w-0 flex-1 bg-transparent text-sm text-[var(--admin-foreground)] outline-none placeholder:text-[var(--admin-muted)]" type="search" placeholder="Buscar empleado..." autocomplete="off">
+                        </label>
+
+                        <div class="flex flex-wrap items-center gap-3 text-sm">
+                            <label class="flex items-center gap-2 text-[var(--admin-muted)]" for="employee-status">Estado:</label>
+                            <select id="employee-status" class="employee-select rounded-lg border px-3 py-2 text-sm outline-none" aria-label="Filtrar por estado">
+                                <option value="todos">Todos</option>
+                                <option value="activo">Activos</option>
+                                <option value="desactivado">Desactivados</option>
+                            </select>
+                            <form class="flex items-center gap-2" method="get" th:action="@{/empleados}">
+                                <label class="text-[var(--admin-muted)]" for="employee-size">Mostrar</label>
+                                <select id="employee-size" name="size" class="employee-select rounded-lg border px-3 py-2 text-sm outline-none" onchange="this.form.submit()" aria-label="Cantidad de empleados por página">
+                                    <option value="8" th:selected="${empleados.size == 8}">8</option>
+                                    <option value="10" th:selected="${empleados.size == 10}">10</option>
+                                    <option value="20" th:selected="${empleados.size == 20}">20</option>
+                                </select>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="employee-table min-w-[900px] w-full text-left">
+                            <thead>
+                            <tr>
+                                <th scope="col" class="w-10"><input class="h-4 w-4 rounded border-slate-600 bg-transparent accent-blue-500" type="checkbox" aria-label="Seleccionar todos"></th>
+                                <th scope="col">Empleado</th>
+                                <th scope="col">Documento</th>
+                                <th scope="col">Roles</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Registro</th>
+                                <th scope="col" class="text-right">Acciones</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="empleado : ${empleados.content}"
+                                th:attr="data-search=${empleado.nombres + ' ' + empleado.apellidos + ' ' + empleado.email},data-status=${empleado.active ? 'activo' : 'desactivado'}">
+                                <td><input class="h-4 w-4 rounded border-slate-600 bg-transparent accent-blue-500" type="checkbox" aria-label="Seleccionar empleado"></td>
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <div th:if="${empleado.fotoPerfil}" class="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--admin-border)] bg-[var(--admin-surface-raised)]">
+                                            <img class="h-full w-full object-cover" th:src="@{/uploads/profile/{filename}(filename=${empleado.fotoPerfil})}" alt="Foto del empleado">
+                                        </div>
+                                        <div th:unless="${empleado.fotoPerfil}" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-sm font-bold text-blue-300">E</div>
+                                        <div class="min-w-0">
+                                            <p class="truncate font-semibold text-[var(--admin-foreground)]" th:text="${empleado.nombres + ' ' + empleado.apellidos}">Nombre del empleado</p>
+                                            <p class="truncate text-xs text-[var(--admin-muted)]" th:text="${empleado.email}">correo@ejemplo.com</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="text-sm text-[var(--admin-foreground)]" th:text="${empleado.tipoDocumento + ' ' + empleado.numeroDocumento}">DNI 00000000</span></td>
+                                <td><span class="text-sm text-[var(--admin-muted)]" th:text="${empleado.roles}">ADMINISTRADOR</span></td>
+                                <td><span class="employee-status-badge" th:classappend="${empleado.active ? ' employee-status-active' : ' employee-status-inactive'}" th:text="${empleado.active ? 'Activo' : 'Desactivado'}">Activo</span></td>
+                                <td><span class="text-sm text-[var(--admin-muted)]" th:text="${#temporals.format(empleado.createdAt, 'dd MMM yyyy HH:mm')}">02 dic 2026 10:30</span></td>
+                                <td>
+                                    <div class="flex justify-end gap-2">
+                                        <a class="employee-action-button" th:href="@{/empleados/{id}(id=${empleado.id})}" title="Ver empleado" aria-label="Ver empleado">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
+                                        </a>
+                                        <a class="employee-action-button" th:href="@{/empleados/{id}/editar(id=${empleado.id})}" title="Editar empleado" aria-label="Editar empleado">
+                                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 16.5-.8 3.8 3.8-.8L18.5 8a2.7 2.7 0 0 0-3.8-3.8L4 16.5Z"></path><path d="m13.5 5.5 5 5"></path></svg>
+                                        </a>
+                                        <form th:if="${empleado.active}" th:action="@{/empleados/{id}/desactivar(id=${empleado.id})}" method="post">
+                                            <button class="employee-action-button employee-action-danger" type="submit" title="Desactivar empleado" aria-label="Desactivar empleado">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"></path><circle cx="12" cy="12" r="8.5"></circle></svg>
+                                            </button>
+                                        </form>
+                                        <form th:unless="${empleado.active}" th:action="@{/empleados/{id}/activar(id=${empleado.id})}" method="post">
+                                            <button class="employee-action-button employee-action-success" type="submit" title="Activar empleado" aria-label="Activar empleado">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m8 12 2.5 2.5L16 9"></path><circle cx="12" cy="12" r="8.5"></circle></svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${empleados.empty}" data-empty-row>
+                                <td colspan="7" class="px-6 py-12 text-center text-sm text-[var(--admin-muted)]">No hay empleados registrados.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex flex-col gap-3 border-t border-[var(--admin-border)] px-4 py-4 text-sm text-[var(--admin-muted)] sm:flex-row sm:items-center sm:justify-between">
+                        <p id="employee-count" th:with="from=${empleados.totalElements == 0 ? 0 : (empleados.number * empleados.size) + 1},to=${(empleados.number * empleados.size) + empleados.numberOfElements}" th:text="${'Mostrando ' + from + ' a ' + to + ' de ' + empleados.totalElements + ' empleados'}">Mostrando 1 a 8 de 10 empleados</p>
+                        <div class="flex items-center gap-2" aria-label="Paginación de empleados">
+                            <a class="employee-page-button" th:classappend="${empleados.first ? ' pointer-events-none opacity-40' : ''}" th:href="@{/empleados(page=${empleados.number - 1},size=${empleados.size})}" aria-label="Página anterior">‹</a>
+                            <span class="employee-page-current" th:text="${empleados.number + 1}">1</span>
+                            <a class="employee-page-button" th:classappend="${empleados.last ? ' pointer-events-none opacity-40' : ''}" th:href="@{/empleados(page=${empleados.number + 1},size=${empleados.size})}" aria-label="Página siguiente">›</a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/admin-footer :: footer}"></footer>
+    </div>
+</div>
+<script th:src="@{/js/admin-shell.js}" src="/js/admin-shell.js"></script>
+<script th:src="@{/js/empleados-lista.js}" src="/js/empleados-lista.js"></script>
 </body>
 </html>

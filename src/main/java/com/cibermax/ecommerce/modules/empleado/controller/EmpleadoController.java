@@ -175,12 +175,14 @@ public class EmpleadoController {
             @PageableDefault(size = 20, sort = "apellidos") Pageable pageable,
             Model model
     ) {
+        addAdminContext(model);
         model.addAttribute("empleados", empleadoService.findAllForPublicView(pageable));
         return "empleado/listar";
     }
 
     @GetMapping("/empleados/nuevo")
     public String viewCreate(Model model) {
+        addAdminContext(model);
         if (!model.containsAttribute("empleado")) {
             model.addAttribute("empleado", new EmpleadoCreateRequest());
         }
@@ -197,6 +199,7 @@ public class EmpleadoController {
             Model model
     ) {
         if (bindingResult.hasErrors()) {
+            addAdminContext(model);
             addFormOptions(model);
             return "empleado/crear";
         }
@@ -205,6 +208,7 @@ public class EmpleadoController {
             redirectAttributes.addFlashAttribute("success", "Empleado registrado correctamente");
             return "redirect:/empleados";
         } catch (RuntimeException exception) {
+            addAdminContext(model);
             addFormOptions(model);
             model.addAttribute(
                     "error",
@@ -221,8 +225,15 @@ public class EmpleadoController {
         model.addAttribute("rolesDisponibles", Set.of(Rol.ADMINISTRADOR, Rol.VENDEDOR, Rol.ALMACENERO));
     }
 
+    private void addAdminContext(Model model) {
+        model.addAttribute("usuarioNombre", "Admin Tienda Jack");
+        model.addAttribute("usuarioRol", "Administrador");
+        model.addAttribute("usuarioFoto", null);
+    }
+
     @GetMapping("/empleados/{id}")
     public String viewDetails(@PathVariable UUID id, Model model) {
+        addAdminContext(model);
         EmpleadoResponse employee = empleadoService.findByIdForPublicView(id);
         model.addAttribute("empleado", employee);
         model.addAttribute("fotoPerfilUrl", photoUrl(employee.fotoPerfil()));
@@ -232,6 +243,7 @@ public class EmpleadoController {
 
     @GetMapping("/empleados/{id}/editar")
     public String viewEdit(@PathVariable UUID id, Model model) {
+        addAdminContext(model);
         EmpleadoResponse current = empleadoService.findByIdForPublicView(id);
         model.addAttribute("empleado", toUpdateRequest(current));
         model.addAttribute("empleadoId", id);
@@ -250,6 +262,7 @@ public class EmpleadoController {
             Model model,
             RedirectAttributes redirectAttributes
     ) {
+        addAdminContext(model);
         model.addAttribute("empleadoId", id);
         EmpleadoResponse current = empleadoService.findByIdForPublicView(id);
         model.addAttribute("email", current.email());

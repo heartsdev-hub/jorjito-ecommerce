@@ -88,7 +88,14 @@ public class ProfilePhotoStorage {
         if (!StringUtils.hasText(originalFilename)) {
             throw new StorageException("La fotografía debe tener una extensión válida");
         }
-        String cleanName = Path.of(originalFilename).getFileName().toString();
+        String cleanName = originalFilename.replace('\\', '/');
+        int lastSlash = cleanName.lastIndexOf('/');
+        if (lastSlash >= 0) {
+            cleanName = cleanName.substring(lastSlash + 1);
+        }
+        if (cleanName.chars().anyMatch(Character::isISOControl)) {
+            throw new StorageException("El nombre de la fotografía contiene caracteres no válidos");
+        }
         int separator = cleanName.lastIndexOf('.');
         if (separator < 0 || separator == cleanName.length() - 1) {
             throw new StorageException("La fotografía debe tener una extensión válida");

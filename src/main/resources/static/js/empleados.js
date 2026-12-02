@@ -8,6 +8,37 @@
     const surnames = document.querySelector('#apellidos');
     const birthDate = document.querySelector('#fechaNacimiento');
     const age = document.querySelector('#edad');
+    const photoInput = document.querySelector('#fotoPerfil');
+    const photoStatus = document.querySelector('#fotoPerfilEstado');
+    const photoPreview = document.querySelector('#fotoPerfilPreviewImage');
+    const photoPreviewEmpty = document.querySelector('#fotoPerfilPreviewEmpty');
+    let photoPreviewUrl = null;
+
+    if (photoInput && photoStatus) {
+        photoInput.addEventListener('change', () => {
+            const selectedFile = photoInput.files && photoInput.files.length > 0 ? photoInput.files[0] : null;
+            const hasPhoto = Boolean(selectedFile);
+            photoStatus.textContent = hasPhoto
+                ? 'Fotografía seleccionada correctamente · PNG o JPG'
+                : 'Ninguna fotografía seleccionada · PNG o JPG';
+            photoStatus.classList.toggle('employee-upload-success', hasPhoto);
+
+            if (photoPreviewUrl) {
+                URL.revokeObjectURL(photoPreviewUrl);
+                photoPreviewUrl = null;
+            }
+            if (hasPhoto && photoPreview && photoPreviewEmpty) {
+                photoPreviewUrl = URL.createObjectURL(selectedFile);
+                photoPreview.src = photoPreviewUrl;
+                photoPreview.classList.remove('hidden');
+                photoPreviewEmpty.classList.add('hidden');
+            } else if (photoPreview && photoPreviewEmpty) {
+                photoPreview.removeAttribute('src');
+                photoPreview.classList.add('hidden');
+                photoPreviewEmpty.classList.remove('hidden');
+            }
+        });
+    }
 
     if (!type || !number || !consultButton) {
         return;

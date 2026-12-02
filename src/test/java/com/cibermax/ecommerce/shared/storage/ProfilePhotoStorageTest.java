@@ -49,6 +49,20 @@ class ProfilePhotoStorageTest {
                 .isInstanceOf(StorageException.class);
     }
 
+    @Test
+    void store_rejectsControlCharactersWithoutThrowingInvalidPathException() throws Exception {
+        ProfilePhotoStorage storage = new ProfilePhotoStorage(new ProfilePhotoStorageProperties(
+                tempDirectory.toString(), DataSize.ofMegabytes(1)
+        ));
+        MockMultipartFile file = new MockMultipartFile(
+                "fotoPerfil", "perfil\u0013.png", "image/png", imageBytes()
+        );
+
+        assertThatThrownBy(() -> storage.store(file))
+                .isInstanceOf(StorageException.class)
+                .hasMessage("El nombre de la fotografía contiene caracteres no válidos");
+    }
+
     private byte[] imageBytes() throws Exception {
         BufferedImage image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
         ByteArrayOutputStream output = new ByteArrayOutputStream();
