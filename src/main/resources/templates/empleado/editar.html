@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar empleado | CiberMax</title>
+</head>
+<body>
+<main>
+    <h1>Editar empleado</h1>
+    <p>Correo de acceso: <strong th:text="${email}"></strong></p>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+
+    <form th:action="@{/empleados/{id}/editar(id=${empleadoId})}" th:object="${empleado}" method="post">
+        <div th:if="${#fields.hasAnyErrors()}" role="alert">
+            <p>Corrige los siguientes datos:</p>
+            <ul>
+                <li th:each="validationError : ${#fields.allErrors()}" th:text="${validationError}"></li>
+            </ul>
+        </div>
+
+        <label for="tipoDocumento">Tipo de documento</label>
+        <select id="tipoDocumento" th:field="*{tipoDocumento}" required>
+            <option th:each="tipo : ${tiposDocumento}" th:value="${tipo}" th:text="${tipo}"></option>
+        </select>
+
+        <label for="numeroDocumento">Número de documento</label>
+        <input id="numeroDocumento" th:field="*{numeroDocumento}" type="text" maxlength="30" required>
+
+        <label for="nombres">Nombres</label>
+        <input id="nombres" th:field="*{nombres}" type="text" maxlength="100" required>
+
+        <label for="apellidos">Apellidos</label>
+        <input id="apellidos" th:field="*{apellidos}" type="text" maxlength="150" required>
+
+        <label for="fechaNacimiento">Fecha de nacimiento</label>
+        <input id="fechaNacimiento" name="fechaNacimiento"
+               th:value="${empleado.fechaNacimiento != null ? #temporals.format(empleado.fechaNacimiento, 'yyyy-MM-dd') : ''}"
+               type="date" required>
+
+        <label for="celularPrincipal">Celular principal</label>
+        <input id="celularPrincipal" th:field="*{celularPrincipal}" type="tel" required>
+
+        <label for="celularSecundario">Celular secundario</label>
+        <input id="celularSecundario" th:field="*{celularSecundario}" type="tel">
+
+        <button type="submit">Guardar cambios</button>
+        <a th:href="@{/empleados/{id}(id=${empleadoId})}" href="/empleados">Cancelar</a>
+    </form>
+
+    <section>
+        <h2>Fotografía de perfil</h2>
+        <img th:if="${fotoPerfilUrl}" th:src="${fotoPerfilUrl}" alt="Fotografía del empleado" width="160">
+        <p th:if="${fotoPerfil}" th:text="${fotoPerfil}"></p>
+        <p th:unless="${fotoPerfil}">No hay una fotografía registrada.</p>
+        <form th:action="@{/empleados/{id}/fotografia(id=${empleadoId})}" method="post" enctype="multipart/form-data">
+            <label for="fotoPerfilArchivo">Seleccionar fotografía</label>
+            <input id="fotoPerfilArchivo" name="fotoPerfil" type="file" accept="image/jpeg,image/png" required>
+            <button type="submit">Actualizar fotografía</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

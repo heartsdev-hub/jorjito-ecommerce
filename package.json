@@ -1,0 +1,12 @@
+{
+  "name": "cibermax-ecommerce",
+  "private": true,
+  "scripts": {
+    "dev": "tailwindcss -i ./src/main/resources/tailwind/app.css -o ./src/main/resources/static/css/tailwind.css --watch",
+    "build": "tailwindcss -i ./src/main/resources/tailwind/app.css -o ./src/main/resources/static/css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

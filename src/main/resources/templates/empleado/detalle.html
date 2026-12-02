@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del empleado | CiberMax</title>
+</head>
+<body>
+<main>
+    <h1>Detalle del empleado</h1>
+    <p th:if="${success}" th:text="${success}" role="status"></p>
+    <p th:if="${error}" th:text="${error}" role="alert"></p>
+    <img th:if="${fotoPerfilUrl}" th:src="${fotoPerfilUrl}" alt="Fotografía del empleado" width="160">
+    <dl>
+        <dt>Nombres</dt><dd th:text="${empleado.nombres}"></dd>
+        <dt>Apellidos</dt><dd th:text="${empleado.apellidos}"></dd>
+        <dt>Correo</dt><dd th:text="${empleado.email}"></dd>
+        <dt>Documento</dt><dd th:text="${empleado.tipoDocumento + ' ' + empleado.numeroDocumento}"></dd>
+        <dt>Fecha de nacimiento</dt><dd th:text="${empleado.fechaNacimiento}"></dd>
+        <dt>Edad</dt><dd th:text="${empleado.edad}"></dd>
+        <dt>Celular principal</dt><dd th:text="${empleado.celularPrincipal}"></dd>
+        <dt>Celular secundario</dt><dd th:text="${empleado.celularSecundario}"></dd>
+        <dt>Roles</dt><dd th:text="${empleado.roles}"></dd>
+        <dt>Estado</dt><dd th:text="${empleado.active ? 'Activo' : 'Desactivado'}"></dd>
+        <dt>Fotografía</dt><dd th:text="${empleado.fotoPerfil}"></dd>
+    </dl>
+    <p>
+        <a th:href="@{/empleados/{id}/editar(id=${empleado.id})}">Editar información</a>
+    </p>
+
+    <form th:action="@{/empleados/{id}/fotografia(id=${empleado.id})}" method="post" enctype="multipart/form-data">
+        <label for="fotoPerfil">Actualizar fotografía</label>
+        <input id="fotoPerfil" name="fotoPerfil" type="file" accept="image/jpeg,image/png" required>
+        <button type="submit">Guardar fotografía</button>
+    </form>
+
+    <form th:if="${empleado.active}" th:action="@{/empleados/{id}/desactivar(id=${empleado.id})}" method="post">
+        <button type="submit">Desactivar empleado</button>
+    </form>
+    <form th:unless="${empleado.active}" th:action="@{/empleados/{id}/activar(id=${empleado.id})}" method="post">
+        <button type="submit">Activar empleado</button>
+    </form>
+
+    <h2>Roles</h2>
+    <form th:action="@{/empleados/{id}/roles(id=${empleado.id})}" method="post">
+        <label for="roles">Asignar roles</label>
+        <select id="roles" name="roles" multiple required>
+            <option th:each="rol : ${rolesDisponibles}"
+                    th:value="${rol}"
+                    th:text="${rol}"
+                    th:selected="${empleado.roles.contains(rol)}"></option>
+        </select>
+        <button type="submit">Guardar roles</button>
+    </form>
+    <ul>
+        <li th:each="rol : ${empleado.roles}">
+            <span th:text="${rol}"></span>
+            <form th:action="@{/empleados/{id}/roles/{rol}/retirar(id=${empleado.id},rol=${rol})}" method="post">
+                <button type="submit">Retirar</button>
+            </form>
+        </li>
+    </ul>
+    <a th:href="@{/empleados}" href="/empleados">Volver</a>
+</main>
+</body>
+</html>

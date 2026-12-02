@@ -1,6 +1,7 @@
 package com.cibermax.ecommerce.modules.usuario.repository;
 
 import com.cibermax.ecommerce.modules.usuario.entity.Usuario;
+import com.cibermax.ecommerce.modules.usuario.enums.Rol;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
@@ -15,4 +16,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
     boolean existsByEmailIgnoreCase(String email);
 
     boolean existsByGoogleId(String googleId);
+
+    long countByRolesContainingAndActiveTrue(Rol rol);
 }

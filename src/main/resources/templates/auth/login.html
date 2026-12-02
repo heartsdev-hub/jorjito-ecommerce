@@ -1,10 +1,77 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Acceso administrativo | CiberMax</title>
+    <link rel="stylesheet" th:href="@{/css/tailwind.css}" href="/css/tailwind.css">
 </head>
-<body>
+<body class="login-ambient min-h-screen bg-ciber-night text-slate-100">
+<main class="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8">
+    <div class="w-full max-w-[530px]">
+        <section class="login-card rounded-2xl px-6 py-7 sm:px-8 sm:py-8" aria-labelledby="login-title">
+            <header class="text-center">
+                <a class="inline-flex items-center gap-2 text-slate-100 no-underline" href="/"
+                   aria-label="CiberMax, página principal">
+                    <span class="brand-mark inline-block h-6 w-6 shrink-0" aria-hidden="true"></span>
+                    <span class="text-[25px] font-bold tracking-[-0.04em]">CiberMax</span>
+                </a>
 
+                <h1 id="login-title" class="mt-7 text-[17px] font-semibold text-blue-100 sm:text-lg">
+                    Acceso administrativo <span aria-hidden="true">🔐</span>
+                </h1>
+                <p class="mx-auto mt-2 max-w-sm text-sm leading-5 text-ciber-muted">
+                    Inicia sesión con una cuenta administradora para continuar al panel de CiberMax.
+                </p>
+            </header>
+
+            <p th:if="${param.error}" class="mb-4 rounded-md border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-sm text-rose-200" role="alert">
+                El correo o la contraseña no son válidos.
+            </p>
+            <p th:if="${param.logout}" class="mb-4 rounded-md border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-200" role="status">
+                Sesión cerrada correctamente.
+            </p>
+
+            <form class="space-y-5" th:action="@{/login}" action="/login" method="post">
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-ciber-label" for="email">
+                        Correo electrónico <span class="text-rose-400" aria-hidden="true">*</span>
+                    </label>
+                    <input class="login-input h-10 w-full rounded-md px-3 text-sm text-slate-100 placeholder:text-slate-500"
+                           id="email" name="username" type="email" autocomplete="email"
+                           placeholder="admin@ejemplo.com" required>
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-ciber-label" for="password">
+                        Contraseña <span class="text-rose-400" aria-hidden="true">*</span>
+                    </label>
+                    <input class="login-input h-10 w-full rounded-md px-3 text-sm text-slate-100 placeholder:text-slate-500"
+                           id="password" name="password" type="password" autocomplete="current-password"
+                           placeholder="••••••••" required>
+                </div>
+
+                <div class="flex items-center justify-between gap-4 text-sm">
+                    <label class="inline-flex cursor-pointer items-center gap-2 text-ciber-label" for="remember-me">
+                        <input class="peer sr-only" id="remember-me" name="remember-me" type="checkbox">
+                        <span class="flex h-4 w-4 items-center justify-center rounded border border-ciber-border bg-ciber-panel text-xs text-white peer-checked:border-ciber-blue peer-checked:bg-ciber-blue peer-focus-visible:ring-2 peer-focus-visible:ring-blue-400/50">✓</span>
+                        <span>Mantener la sesión iniciada</span>
+                    </label>
+                    <a class="text-ciber-muted underline decoration-slate-600 underline-offset-4 transition hover:text-blue-200"
+                       href="/auth/recuperar-password">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                <button class="login-button h-11 w-full rounded-md text-sm font-semibold text-white" type="submit">
+                    Iniciar sesión
+                </button>
+            </form>
+        </section>
+
+        <footer class="mt-8 text-center text-xs text-ciber-muted">
+            © 2026 CiberMax — Sistema integral de comercio electrónico
+        </footer>
+    </div>
+</main>
 </body>
 </html>

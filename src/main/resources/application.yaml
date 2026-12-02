@@ -1,7 +1,21 @@
 spring:
   application:
     name: ecommerce
+  config:
+    import: optional:file:.env[.properties]
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
 server:
   port: ${SERVER_PORT}
+
+factiliza:
+  api:
+    base-url: ${FACTILIZA_API_BASE_URL:https://api.factiliza.com/v1}
+    token: ${FACTILIZA_API_TOKEN:}
+    connect-timeout: ${FACTILIZA_API_CONNECT_TIMEOUT:5s}
+    read-timeout: ${FACTILIZA_API_READ_TIMEOUT:10s}
+
+storage:
+  profile:
+    directory: ${STORAGE_PROFILE_DIRECTORY:uploads/profile}
+    max-file-size: ${STORAGE_PROFILE_MAX_FILE_SIZE:5MB}
