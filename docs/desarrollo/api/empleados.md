@@ -52,3 +52,13 @@ El modelo incluye `empleado`, `fotoPerfilUrl` y `rolesDisponibles`. La contrase�
 | POST | `/empleados/{id}/roles` | Guardar roles |
 
 Las operaciones POST utilizan CSRF y requieren las autoridades configuradas en `EmpleadoController`.
+
+## Vista de edición
+
+La ruta `GET /empleados/{id}/editar` presenta una interfaz interactiva para:
+
+- Editar datos personales y teléfonos.
+- Previsualizar una nueva fotografía antes de guardarla.
+- Seleccionar varios roles mediante casillas de verificación.
+- Activar o desactivar el acceso del empleado.
+- Mostrar cambios pendientes antes de enviar el formulario principal.

@@ -251,12 +251,7 @@ public class EmpleadoController {
     public String viewEdit(@PathVariable UUID id, Model model) {
         addAdminContext(model);
         EmpleadoResponse current = empleadoService.findByIdForPublicView(id);
-        model.addAttribute("empleado", toUpdateRequest(current));
-        model.addAttribute("empleadoId", id);
-        model.addAttribute("email", current.email());
-        model.addAttribute("fotoPerfil", current.fotoPerfil());
-        model.addAttribute("fotoPerfilUrl", photoUrl(current.fotoPerfil()));
-        addFormOptions(model);
+        addEditContext(model, id, current);
         return "empleado/editar";
     }
 
@@ -272,21 +267,33 @@ public class EmpleadoController {
         addAdminContext(model);
         model.addAttribute("empleadoId", id);
         EmpleadoResponse current = empleadoService.findByIdForPublicView(id);
-        model.addAttribute("email", current.email());
-        model.addAttribute("fotoPerfil", current.fotoPerfil());
-        model.addAttribute("fotoPerfilUrl", photoUrl(current.fotoPerfil()));
-        addFormOptions(model);
+        addEditDisplayContext(model, id, current);
         if (bindingResult.hasErrors()) {
             return "empleado/editar";
         }
         try {
             empleadoService.updateForPublicView(id, request);
             redirectAttributes.addFlashAttribute("success", "Empleado actualizado correctamente");
-            return "redirect:/empleados/" + id;
+            return "redirect:/empleados";
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
             return "redirect:/empleados/" + id + "/editar";
         }
+    }
+
+    private void addEditContext(Model model, UUID id, EmpleadoResponse current) {
+        model.addAttribute("empleado", toUpdateRequest(current));
+        addEditDisplayContext(model, id, current);
+    }
+
+    private void addEditDisplayContext(Model model, UUID id, EmpleadoResponse current) {
+        model.addAttribute("empleadoId", id);
+        model.addAttribute("email", current.email());
+        model.addAttribute("fotoPerfil", current.fotoPerfil());
+        model.addAttribute("fotoPerfilUrl", photoUrl(current.fotoPerfil()));
+        model.addAttribute("empleadoActivo", current.active());
+        model.addAttribute("rolesActuales", current.roles());
+        addFormOptions(model);
     }
 
     @PostMapping(value = "/empleados/{id}/fotografia", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -302,7 +309,7 @@ public class EmpleadoController {
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
         }
-        return "redirect:/empleados/" + id;
+        return "redirect:/empleados";
     }
 
     @PostMapping("/empleados/{id}/activar")
@@ -314,7 +321,7 @@ public class EmpleadoController {
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
         }
-        return "redirect:/empleados/" + id;
+        return "redirect:/empleados";
     }
 
     @PostMapping("/empleados/{id}/desactivar")
@@ -326,7 +333,7 @@ public class EmpleadoController {
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
         }
-        return "redirect:/empleados/" + id;
+        return "redirect:/empleados";
     }
 
     @PostMapping("/empleados/{id}/roles")
@@ -342,7 +349,7 @@ public class EmpleadoController {
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
         }
-        return "redirect:/empleados/" + id;
+        return "redirect:/empleados";
     }
 
     @PostMapping("/empleados/{id}/roles/{rol}/retirar")
@@ -358,7 +365,7 @@ public class EmpleadoController {
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
         }
-        return "redirect:/empleados/" + id;
+        return "redirect:/empleados";
     }
 
     private EmpleadoUpdateRequest toUpdateRequest(EmpleadoResponse employee) {

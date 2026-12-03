@@ -30,6 +30,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -44,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "EMPLEADO_CREAR",
         "EMPLEADO_LISTAR",
         "EMPLEADO_LEER",
+        "EMPLEADO_ACTUALIZAR",
         "EMPLEADO_DESACTIVAR",
         "EMPLEADO_CONSULTAR_DOCUMENTO"
 })
@@ -122,6 +124,33 @@ class EmpleadoIntegrationTest {
     }
 
     @Test
+    void editView_returnsInteractiveEditContext() throws Exception {
+        Empleado employee = saveEmployee();
+
+        mockMvc.perform(get("/empleados/{id}/editar", employee.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("empleado/editar"))
+                .andExpect(model().attributeExists("empleado"))
+                .andExpect(model().attributeExists("tiposDocumento"))
+                .andExpect(model().attributeExists("rolesDisponibles"))
+                .andExpect(model().attribute("empleadoActivo", true))
+                .andExpect(model().attribute("rolesActuales", Set.of(Rol.VENDEDOR)));
+    }
+
+    @Test
+    void update_rejectsMissingRequiredFieldsWithFieldErrors() throws Exception {
+        mockMvc.perform(put("/api/v1/empleados/{id}", java.util.UUID.randomUUID())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.nombres").value("Los nombres son obligatorios"))
+                .andExpect(jsonPath("$.fields.apellidos").value("Los apellidos son obligatorios"))
+                .andExpect(jsonPath("$.fields.tipoDocumento").value("El tipo de documento es obligatorio"))
+                .andExpect(jsonPath("$.fields.fechaNacimiento").value("La fecha de nacimiento es obligatoria"));
+    }
+
+    @Test
     void consultDocument_usesNormalizedFactilizaResponse() throws Exception {
         when(factilizaClient.consult(eq(TipoDocumento.DNI), eq("12345678")))
                 .thenReturn(new FactilizaClient.FactilizaDocument(
@@ -153,6 +182,30 @@ class EmpleadoIntegrationTest {
                         .param("fechaNacimiento", "1990-01-01")
                         .param("celularPrincipal", "999999999"))
                 .andExpect(status().isOk());
+
+        assertThat(usuarioRepository.count()).isZero();
+        assertThat(empleadoRepository.count()).isZero();
+    }
+
+    @Test
+    void createFromForm_returnsFieldValidationErrorsWithoutCallingService() throws Exception {
+        mockMvc.perform(multipart("/empleados")
+                        .with(csrf())
+                        .param("email", "empleado@ejemplo.com")
+                        .param("password", "Secreta123")
+                        .param("confirmPassword", "Secreta123"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("empleado/crear"))
+                .andExpect(model().attributeHasFieldErrors(
+                        "empleado",
+                        "roles",
+                        "tipoDocumento",
+                        "numeroDocumento",
+                        "nombres",
+                        "apellidos",
+                        "fechaNacimiento",
+                        "celularPrincipal"
+                ));
 
         assertThat(usuarioRepository.count()).isZero();
         assertThat(empleadoRepository.count()).isZero();

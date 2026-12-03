@@ -557,6 +557,26 @@
         border-color: var(--admin-border);
     }
 
+    .employee-edit-card {
+        background: var(--admin-surface);
+        border-color: var(--admin-border);
+    }
+
+    .employee-edit-readonly,
+    .employee-status-panel {
+        background: color-mix(in srgb, var(--admin-surface-raised) 58%, transparent);
+        border-color: var(--admin-border);
+    }
+
+    .employee-edit-pending {
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        border-radius: 0.55rem;
+        color: #fcd34d;
+        font-size: 0.8rem;
+        padding: 0.8rem 1rem;
+    }
+
     .employee-detail-profile {
         background: color-mix(in srgb, var(--admin-surface-raised) 42%, transparent);
         border-color: var(--admin-border);

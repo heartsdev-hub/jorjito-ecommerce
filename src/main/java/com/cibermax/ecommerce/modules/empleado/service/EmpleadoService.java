@@ -147,9 +147,9 @@ public class EmpleadoService {
         Empleado employee = empleadoMapper.toEntity(request);
         employee.setUsuario(savedUser);
         employee.setNumeroDocumento(document);
-        employee.setNombres(normalizeRequired(request.getNombres(), "Los nombres son obligatorios"));
-        employee.setApellidos(normalizeRequired(request.getApellidos(), "Los apellidos son obligatorios"));
-        employee.setCelularPrincipal(normalizeRequired(request.getCelularPrincipal(), "El celular principal es obligatorio"));
+        employee.setNombres(trim(request.getNombres()));
+        employee.setApellidos(trim(request.getApellidos()));
+        employee.setCelularPrincipal(trim(request.getCelularPrincipal()));
         employee.setCelularSecundario(normalizeOptional(request.getCelularSecundario()));
 
         String storedPhoto = null;
@@ -190,9 +190,9 @@ public class EmpleadoService {
 
         empleadoMapper.updateEntity(request, employee);
         employee.setNumeroDocumento(document);
-        employee.setNombres(normalizeRequired(request.getNombres(), "Los nombres son obligatorios"));
-        employee.setApellidos(normalizeRequired(request.getApellidos(), "Los apellidos son obligatorios"));
-        employee.setCelularPrincipal(normalizeRequired(request.getCelularPrincipal(), "El celular principal es obligatorio"));
+        employee.setNombres(trim(request.getNombres()));
+        employee.setApellidos(trim(request.getApellidos()));
+        employee.setCelularPrincipal(trim(request.getCelularPrincipal()));
         employee.setCelularSecundario(normalizeOptional(request.getCelularSecundario()));
 
         return empleadoMapper.toResponse(empleadoRepository.saveAndFlush(employee));
@@ -394,6 +394,10 @@ public class EmpleadoService {
 
     private String normalizeOptional(String value) {
         return StringUtils.hasText(value) ? value.trim() : null;
+    }
+
+    private String trim(String value) {
+        return value == null ? null : value.trim();
     }
 
     private void requirePermission(Permiso permission) {
