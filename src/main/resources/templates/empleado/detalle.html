@@ -34,20 +34,24 @@
     </p>
 
     <form th:action="@{/empleados/{id}/fotografia(id=${empleado.id})}" method="post" enctype="multipart/form-data">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <label for="fotoPerfil">Actualizar fotografía</label>
         <input id="fotoPerfil" name="fotoPerfil" type="file" accept="image/jpeg,image/png" required>
         <button type="submit">Guardar fotografía</button>
     </form>
 
     <form th:if="${empleado.active}" th:action="@{/empleados/{id}/desactivar(id=${empleado.id})}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <button type="submit">Desactivar empleado</button>
     </form>
     <form th:unless="${empleado.active}" th:action="@{/empleados/{id}/activar(id=${empleado.id})}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <button type="submit">Activar empleado</button>
     </form>
 
     <h2>Roles</h2>
     <form th:action="@{/empleados/{id}/roles(id=${empleado.id})}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <label for="roles">Asignar roles</label>
         <select id="roles" name="roles" multiple required>
             <option th:each="rol : ${rolesDisponibles}"
@@ -61,6 +65,7 @@
         <li th:each="rol : ${empleado.roles}">
             <span th:text="${rol}"></span>
             <form th:action="@{/empleados/{id}/roles/{rol}/retirar(id=${empleado.id},rol=${rol})}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <button type="submit">Retirar</button>
             </form>
         </li>

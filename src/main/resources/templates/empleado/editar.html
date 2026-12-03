@@ -17,6 +17,7 @@
     <p th:if="${error}" th:text="${error}" role="alert"></p>
 
     <form th:action="@{/empleados/{id}/editar(id=${empleadoId})}" th:object="${empleado}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <div th:if="${#fields.hasAnyErrors()}" role="alert">
             <p>Corrige los siguientes datos:</p>
             <ul>
@@ -59,6 +60,7 @@
         <p th:if="${fotoPerfil}" th:text="${fotoPerfil}"></p>
         <p th:unless="${fotoPerfil}">No hay una fotografía registrada.</p>
         <form th:action="@{/empleados/{id}/fotografia(id=${empleadoId})}" method="post" enctype="multipart/form-data">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <label for="fotoPerfilArchivo">Seleccionar fotografía</label>
             <input id="fotoPerfilArchivo" name="fotoPerfil" type="file" accept="image/jpeg,image/png" required>
             <button type="submit">Actualizar fotografía</button>

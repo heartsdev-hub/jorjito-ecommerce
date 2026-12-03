@@ -17,6 +17,7 @@ import com.cibermax.ecommerce.shared.exception.DuplicateResourceException;
 import com.cibermax.ecommerce.shared.exception.ResourceNotFoundException;
 import com.cibermax.ecommerce.shared.integration.factiliza.client.FactilizaClient;
 import com.cibermax.ecommerce.shared.storage.ProfilePhotoStorage;
+import com.cibermax.ecommerce.modules.auth.service.AuthSessionService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -49,6 +50,7 @@ public class EmpleadoService {
     private final PasswordEncoder passwordEncoder;
     private final FactilizaClient factilizaClient;
     private final ProfilePhotoStorage profilePhotoStorage;
+    private final AuthSessionService authSessionService;
 
     public EmpleadoService(
             EmpleadoRepository empleadoRepository,
@@ -56,7 +58,8 @@ public class EmpleadoService {
             EmpleadoMapper empleadoMapper,
             PasswordEncoder passwordEncoder,
             FactilizaClient factilizaClient,
-            ProfilePhotoStorage profilePhotoStorage
+            ProfilePhotoStorage profilePhotoStorage,
+            AuthSessionService authSessionService
     ) {
         this.empleadoRepository = empleadoRepository;
         this.usuarioRepository = usuarioRepository;
@@ -64,6 +67,7 @@ public class EmpleadoService {
         this.passwordEncoder = passwordEncoder;
         this.factilizaClient = factilizaClient;
         this.profilePhotoStorage = profilePhotoStorage;
+        this.authSessionService = authSessionService;
     }
 
     @PreAuthorize("hasAuthority('EMPLEADO_LISTAR')")
@@ -114,6 +118,7 @@ public class EmpleadoService {
         return empleadoMapper.toResponse(employee);
     }
 
+    @PreAuthorize("hasAuthority('EMPLEADO_CREAR')")
     @Transactional
     public EmpleadoResponse create(EmpleadoCreateRequest request, MultipartFile photo) {
         validatePassword(request);
@@ -260,6 +265,9 @@ public class EmpleadoService {
         Empleado employee = findEmployee(id);
         employee.setActive(false);
         employee.getUsuario().setActive(false);
+        if (authSessionService != null && employee.getUsuario().getId() != null) {
+            authSessionService.revokeAll(employee.getUsuario().getId(), "ACCOUNT_DISABLED");
+        }
         return empleadoMapper.toResponse(empleadoRepository.saveAndFlush(employee));
     }
 
@@ -279,6 +287,9 @@ public class EmpleadoService {
         Empleado employee = findEmployee(id);
         validateRoles(request.roles());
         employee.getUsuario().setRoles(new HashSet<>(request.roles()));
+        if (authSessionService != null && employee.getUsuario().getId() != null) {
+            authSessionService.revokeAll(employee.getUsuario().getId(), "ROLE_CHANGED");
+        }
         return empleadoMapper.toResponse(empleadoRepository.saveAndFlush(employee));
     }
 
@@ -313,6 +324,9 @@ public class EmpleadoService {
         }
 
         usuario.getRoles().remove(role);
+        if (authSessionService != null && usuario.getId() != null) {
+            authSessionService.revokeAll(usuario.getId(), "ROLE_CHANGED");
+        }
         return empleadoMapper.toResponse(empleadoRepository.saveAndFlush(employee));
     }
 

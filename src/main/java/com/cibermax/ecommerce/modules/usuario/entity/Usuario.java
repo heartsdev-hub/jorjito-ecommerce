@@ -27,6 +27,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -71,6 +72,26 @@ public class Usuario implements UserDetails {
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
+    @Column(
+            name = "failed_login_attempts",
+            nullable = false,
+            columnDefinition = "integer not null default 0"
+    )
+    private int failedLoginAttempts;
+
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
+
+    @Column(name = "credentials_updated_at")
+    private LocalDateTime credentialsUpdatedAt;
+
+    @Column(
+            name = "must_change_password",
+            nullable = false,
+            columnDefinition = "boolean not null default false"
+    )
+    private Boolean mustChangePassword = false;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -78,6 +99,14 @@ public class Usuario implements UserDetails {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @jakarta.persistence.Version
+    @Column(
+            name = "version",
+            nullable = false,
+            columnDefinition = "bigint not null default 0"
+    )
+    private long version;
 
     @PrePersist
     void applyDefaults() {
@@ -89,6 +118,12 @@ public class Usuario implements UserDetails {
         }
         if (roles == null) {
             roles = new HashSet<>();
+        }
+        if (mustChangePassword == null) {
+            mustChangePassword = false;
+        }
+        if (credentialsUpdatedAt == null && password != null) {
+            credentialsUpdatedAt = LocalDateTime.now();
         }
     }
 
@@ -119,7 +154,7 @@ public class Usuario implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return lockedUntil == null || lockedUntil.isBefore(Instant.now());
     }
 
     @Override

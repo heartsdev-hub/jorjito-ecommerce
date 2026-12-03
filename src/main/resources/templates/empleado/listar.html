@@ -97,11 +97,13 @@
                                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 16.5-.8 3.8 3.8-.8L18.5 8a2.7 2.7 0 0 0-3.8-3.8L4 16.5Z"></path><path d="m13.5 5.5 5 5"></path></svg>
                                         </a>
                                         <form th:if="${empleado.active}" th:action="@{/empleados/{id}/desactivar(id=${empleado.id})}" method="post">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                                             <button class="employee-action-button employee-action-danger" type="submit" title="Desactivar empleado" aria-label="Desactivar empleado">
                                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"></path><circle cx="12" cy="12" r="8.5"></circle></svg>
                                             </button>
                                         </form>
                                         <form th:unless="${empleado.active}" th:action="@{/empleados/{id}/activar(id=${empleado.id})}" method="post">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                                             <button class="employee-action-button employee-action-success" type="submit" title="Activar empleado" aria-label="Activar empleado">
                                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m8 12 2.5 2.5L16 9"></path><circle cx="12" cy="12" r="8.5"></circle></svg>
                                             </button>

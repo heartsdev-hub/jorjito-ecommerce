@@ -19,3 +19,25 @@ storage:
   profile:
     directory: ${STORAGE_PROFILE_DIRECTORY:uploads/profile}
     max-file-size: ${STORAGE_PROFILE_MAX_FILE_SIZE:5MB}
+
+security:
+  jwt:
+    issuer: ${JWT_ISSUER:employee-management}
+    audience: ${JWT_AUDIENCE:admin-panel}
+    access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:15m}
+    refresh-token-ttl: ${JWT_REFRESH_TOKEN_TTL:7d}
+    private-key-path: ${JWT_PRIVATE_KEY_PATH:}
+    public-key-path: ${JWT_PUBLIC_KEY_PATH:}
+    key-id: ${JWT_KEY_ID:dev-key-1}
+    allow-ephemeral-keys: ${JWT_ALLOW_EPHEMERAL_KEYS:false}
+  cookie:
+    access-token-name: ${SECURITY_ACCESS_COOKIE_NAME:ACCESS_TOKEN}
+    refresh-token-name: ${SECURITY_REFRESH_COOKIE_NAME:REFRESH_TOKEN}
+    secure: ${SECURITY_COOKIE_SECURE:false}
+    same-site: ${SECURITY_COOKIE_SAME_SITE:Lax}
+    refresh-same-site: ${SECURITY_REFRESH_COOKIE_SAME_SITE:Strict}
+    refresh-path: ${SECURITY_REFRESH_COOKIE_PATH:/auth}
+  login:
+    max-attempts: ${SECURITY_LOGIN_MAX_ATTEMPTS:5}
+    lock-duration: ${SECURITY_LOGIN_LOCK_DURATION:15m}
+    attempt-window: ${SECURITY_LOGIN_ATTEMPT_WINDOW:15m}
