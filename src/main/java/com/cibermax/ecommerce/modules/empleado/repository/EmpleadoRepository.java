@@ -21,6 +21,8 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, UUID> {
 
     Optional<Empleado> findByTipoDocumentoAndNumeroDocumento(TipoDocumento tipoDocumento, String numeroDocumento);
 
+    Optional<Empleado> findByUsuarioId(UUID usuarioId);
+
     Page<Empleado> findByNombresContainingIgnoreCaseOrApellidosContainingIgnoreCase(
             String nombres,
             String apellidos,

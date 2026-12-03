@@ -23,3 +23,9 @@ spring:
     redis:
       cache-null-values: false
       use-key-prefix: true
+
+security:
+  jwt:
+    allow-ephemeral-keys: ${JWT_ALLOW_EPHEMERAL_KEYS:true}
+  cookie:
+    secure: ${SECURITY_COOKIE_SECURE:false}

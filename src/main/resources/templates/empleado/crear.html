@@ -30,6 +30,7 @@
                 <p th:if="${success}" class="mb-4 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200" th:text="${success}" role="status"></p>
 
                 <form class="space-y-5" th:action="@{/empleados}" th:object="${empleado}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                     <div th:if="${#fields.hasAnyErrors()}" class="rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-100" role="alert">
                         <p class="font-semibold">Corrige los siguientes datos:</p>
                         <ul class="mt-2 list-disc space-y-1 pl-5 text-rose-200">

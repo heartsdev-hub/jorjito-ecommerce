@@ -94,6 +94,7 @@ public class EmpleadoController {
     @Operation(summary = "Consultar documento en Factiliza")
     @GetMapping("/api/v1/empleados/documentos/{tipoDocumento}/{numeroDocumento}")
     @ResponseBody
+    @PreAuthorize("hasAuthority('EMPLEADO_CONSULTAR_DOCUMENTO')")
     public ResponseEntity<ApiResult<DocumentoConsultaResponse>> consultDocument(
             @PathVariable TipoDocumento tipoDocumento,
             @PathVariable String numeroDocumento
@@ -171,6 +172,7 @@ public class EmpleadoController {
     }
 
     @GetMapping("/empleados")
+    @PreAuthorize("hasAuthority('EMPLEADO_LISTAR')")
     public String viewList(
             @PageableDefault(size = 20, sort = "apellidos") Pageable pageable,
             Model model
@@ -181,6 +183,7 @@ public class EmpleadoController {
     }
 
     @GetMapping("/empleados/nuevo")
+    @PreAuthorize("hasAuthority('EMPLEADO_CREAR')")
     public String viewCreate(Model model) {
         addAdminContext(model);
         if (!model.containsAttribute("empleado")) {
@@ -191,6 +194,7 @@ public class EmpleadoController {
     }
 
     @PostMapping(value = "/empleados", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAuthority('EMPLEADO_CREAR')")
     public String createFromForm(
             @Valid @ModelAttribute("empleado") EmpleadoCreateRequest request,
             BindingResult bindingResult,
@@ -226,12 +230,13 @@ public class EmpleadoController {
     }
 
     private void addAdminContext(Model model) {
-        model.addAttribute("usuarioNombre", "Admin Tienda Jack");
+        model.addAttribute("usuarioNombre", "Jack Pérez");
         model.addAttribute("usuarioRol", "Administrador");
         model.addAttribute("usuarioFoto", null);
     }
 
     @GetMapping("/empleados/{id}")
+    @PreAuthorize("hasAuthority('EMPLEADO_LEER')")
     public String viewDetails(@PathVariable UUID id, Model model) {
         addAdminContext(model);
         EmpleadoResponse employee = empleadoService.findByIdForPublicView(id);
@@ -242,19 +247,16 @@ public class EmpleadoController {
     }
 
     @GetMapping("/empleados/{id}/editar")
+    @PreAuthorize("hasAuthority('EMPLEADO_ACTUALIZAR')")
     public String viewEdit(@PathVariable UUID id, Model model) {
         addAdminContext(model);
         EmpleadoResponse current = empleadoService.findByIdForPublicView(id);
-        model.addAttribute("empleado", toUpdateRequest(current));
-        model.addAttribute("empleadoId", id);
-        model.addAttribute("email", current.email());
-        model.addAttribute("fotoPerfil", current.fotoPerfil());
-        model.addAttribute("fotoPerfilUrl", photoUrl(current.fotoPerfil()));
-        addFormOptions(model);
+        addEditContext(model, id, current);
         return "empleado/editar";
     }
 
     @PostMapping("/empleados/{id}/editar")
+    @PreAuthorize("hasAuthority('EMPLEADO_ACTUALIZAR')")
     public String updateFromForm(
             @PathVariable UUID id,
             @Valid @ModelAttribute("empleado") EmpleadoUpdateRequest request,
@@ -265,24 +267,37 @@ public class EmpleadoController {
         addAdminContext(model);
         model.addAttribute("empleadoId", id);
         EmpleadoResponse current = empleadoService.findByIdForPublicView(id);
-        model.addAttribute("email", current.email());
-        model.addAttribute("fotoPerfil", current.fotoPerfil());
-        model.addAttribute("fotoPerfilUrl", photoUrl(current.fotoPerfil()));
-        addFormOptions(model);
+        addEditDisplayContext(model, id, current);
         if (bindingResult.hasErrors()) {
             return "empleado/editar";
         }
         try {
             empleadoService.updateForPublicView(id, request);
             redirectAttributes.addFlashAttribute("success", "Empleado actualizado correctamente");
-            return "redirect:/empleados/" + id;
+            return "redirect:/empleados";
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
             return "redirect:/empleados/" + id + "/editar";
         }
     }
 
+    private void addEditContext(Model model, UUID id, EmpleadoResponse current) {
+        model.addAttribute("empleado", toUpdateRequest(current));
+        addEditDisplayContext(model, id, current);
+    }
+
+    private void addEditDisplayContext(Model model, UUID id, EmpleadoResponse current) {
+        model.addAttribute("empleadoId", id);
+        model.addAttribute("email", current.email());
+        model.addAttribute("fotoPerfil", current.fotoPerfil());
+        model.addAttribute("fotoPerfilUrl", photoUrl(current.fotoPerfil()));
+        model.addAttribute("empleadoActivo", current.active());
+        model.addAttribute("rolesActuales", current.roles());
+        addFormOptions(model);
+    }
+
     @PostMapping(value = "/empleados/{id}/fotografia", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAuthority('EMPLEADO_ACTUALIZAR')")
     public String updatePhotoFromForm(
             @PathVariable UUID id,
             @RequestParam MultipartFile fotoPerfil,
@@ -294,10 +309,11 @@ public class EmpleadoController {
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
         }
-        return "redirect:/empleados/" + id;
+        return "redirect:/empleados";
     }
 
     @PostMapping("/empleados/{id}/activar")
+    @PreAuthorize("hasAuthority('EMPLEADO_ACTIVAR')")
     public String activateFromView(@PathVariable UUID id, RedirectAttributes redirectAttributes) {
         try {
             empleadoService.activateForPublicView(id);
@@ -305,10 +321,11 @@ public class EmpleadoController {
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
         }
-        return "redirect:/empleados/" + id;
+        return "redirect:/empleados";
     }
 
     @PostMapping("/empleados/{id}/desactivar")
+    @PreAuthorize("hasAuthority('EMPLEADO_DESACTIVAR')")
     public String deactivateFromView(@PathVariable UUID id, RedirectAttributes redirectAttributes) {
         try {
             empleadoService.deactivateForPublicView(id);
@@ -316,10 +333,11 @@ public class EmpleadoController {
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
         }
-        return "redirect:/empleados/" + id;
+        return "redirect:/empleados";
     }
 
     @PostMapping("/empleados/{id}/roles")
+    @PreAuthorize("hasAuthority('EMPLEADO_ASIGNAR_ROLES')")
     public String assignRolesFromView(
             @PathVariable UUID id,
             @RequestParam(name = "roles", required = false) Set<Rol> roles,
@@ -331,10 +349,11 @@ public class EmpleadoController {
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
         }
-        return "redirect:/empleados/" + id;
+        return "redirect:/empleados";
     }
 
     @PostMapping("/empleados/{id}/roles/{rol}/retirar")
+    @PreAuthorize("hasAuthority('EMPLEADO_RETIRAR_ROLES')")
     public String removeRoleFromView(
             @PathVariable UUID id,
             @PathVariable Rol rol,
@@ -346,7 +365,7 @@ public class EmpleadoController {
         } catch (RuntimeException exception) {
             redirectAttributes.addFlashAttribute("error", messageOf(exception));
         }
-        return "redirect:/empleados/" + id;
+        return "redirect:/empleados";
     }
 
     private EmpleadoUpdateRequest toUpdateRequest(EmpleadoResponse employee) {

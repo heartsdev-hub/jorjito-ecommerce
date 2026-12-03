@@ -1,0 +1,5 @@
+security:
+  jwt:
+    allow-ephemeral-keys: false
+  cookie:
+    secure: true

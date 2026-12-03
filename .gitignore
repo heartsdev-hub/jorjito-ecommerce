@@ -33,6 +33,7 @@ build/
 .vscode/
 .env
 node_modules/
+.secrets/
 
 # Archivos subidos por usuarios
 /uploads/

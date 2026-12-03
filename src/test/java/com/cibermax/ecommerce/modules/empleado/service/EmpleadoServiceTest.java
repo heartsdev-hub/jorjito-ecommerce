@@ -23,6 +23,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -144,6 +145,23 @@ class EmpleadoServiceTest {
         when(empleadoRepository.saveAndFlush(employee)).thenReturn(employee);
 
         assertThat(empleadoService.create(request, null)).isNull();
+    }
+
+    @Test
+    void findByIdForPublicView_returnsMappedEmployeeDetail() {
+        UUID employeeId = UUID.randomUUID();
+        Empleado employee = new Empleado();
+        EmpleadoResponse response = new EmpleadoResponse(
+                employeeId, UUID.randomUUID(), "empleado@ejemplo.com", "Juan", "Pérez",
+                TipoDocumento.DNI, "12345678", LocalDate.of(1990, 1, 1), 35,
+                "999999999", null, null, true, Set.of(Rol.VENDEDOR), null, null
+        );
+
+        when(empleadoRepository.findById(employeeId)).thenReturn(Optional.of(employee));
+        when(empleadoMapper.toResponse(employee)).thenReturn(response);
+
+        assertThat(empleadoService.findByIdForPublicView(employeeId)).isEqualTo(response);
+        verify(empleadoMapper).toResponse(employee);
     }
 
     private EmpleadoCreateRequest validRequest() {
