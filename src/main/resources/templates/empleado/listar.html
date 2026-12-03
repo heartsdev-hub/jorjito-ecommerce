@@ -56,15 +56,16 @@
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="employee-table min-w-[900px] w-full text-left">
+                        <table class="employee-table min-w-[1200px] w-full text-left">
                             <thead>
                             <tr>
                                 <th scope="col" class="w-10"><input class="h-4 w-4 rounded border-slate-600 bg-transparent accent-blue-500" type="checkbox" aria-label="Seleccionar todos"></th>
                                 <th scope="col">Empleado</th>
                                 <th scope="col">Documento</th>
+                                <th scope="col">Edad</th>
+                                <th scope="col">Celular principal</th>
                                 <th scope="col">Roles</th>
                                 <th scope="col">Estado</th>
-                                <th scope="col">Registro</th>
                                 <th scope="col" class="text-right">Acciones</th>
                             </tr>
                             </thead>
@@ -85,9 +86,10 @@
                                     </div>
                                 </td>
                                 <td><span class="text-sm text-[var(--admin-foreground)]" th:text="${empleado.tipoDocumento + ' ' + empleado.numeroDocumento}">DNI 00000000</span></td>
+                                <td><span class="text-sm text-[var(--admin-muted)]" th:text="${empleado.edad != null ? empleado.edad + ' años' : 'No registrada'}">35 años</span></td>
+                                <td><span class="text-sm text-[var(--admin-muted)]" th:text="${empleado.celularPrincipal}">999999999</span></td>
                                 <td><span class="text-sm text-[var(--admin-muted)]" th:text="${empleado.roles}">ADMINISTRADOR</span></td>
                                 <td><span class="employee-status-badge" th:classappend="${empleado.active ? ' employee-status-active' : ' employee-status-inactive'}" th:text="${empleado.active ? 'Activo' : 'Desactivado'}">Activo</span></td>
-                                <td><span class="text-sm text-[var(--admin-muted)]" th:text="${#temporals.format(empleado.createdAt, 'dd MMM yyyy HH:mm')}">02 dic 2026 10:30</span></td>
                                 <td>
                                     <div class="flex justify-end gap-2">
                                         <a class="employee-action-button" th:href="@{/empleados/{id}(id=${empleado.id})}" title="Ver empleado" aria-label="Ver empleado">
@@ -112,7 +114,7 @@
                                 </td>
                             </tr>
                             <tr th:if="${empleados.empty}" data-empty-row>
-                                <td colspan="7" class="px-6 py-12 text-center text-sm text-[var(--admin-muted)]">No hay empleados registrados.</td>
+                                <td colspan="8" class="px-6 py-12 text-center text-sm text-[var(--admin-muted)]">No hay empleados registrados.</td>
                             </tr>
                             </tbody>
                         </table>

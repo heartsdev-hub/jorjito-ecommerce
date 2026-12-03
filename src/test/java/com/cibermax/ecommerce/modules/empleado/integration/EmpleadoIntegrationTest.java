@@ -32,10 +32,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.hamcrest.Matchers.containsString;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -134,7 +136,8 @@ class EmpleadoIntegrationTest {
                 .andExpect(model().attributeExists("tiposDocumento"))
                 .andExpect(model().attributeExists("rolesDisponibles"))
                 .andExpect(model().attribute("empleadoActivo", true))
-                .andExpect(model().attribute("rolesActuales", Set.of(Rol.VENDEDOR)));
+                .andExpect(model().attribute("rolesActuales", Set.of(Rol.VENDEDOR)))
+                .andExpect(content().string(containsString("value=\"1990-01-01\"")));
     }
 
     @Test
