@@ -22,6 +22,7 @@ El puerto `8989` corresponde al valor de referencia definido en `.env.example`; 
 | Módulo | Estado | Documentación |
 |---|---|---|
 | Categorías | Implementado | [API de Categorías](categorias.md) |
+| Empleados | Implementado: listado, detalle, edición, fotografía, estado y roles | [API y vista de Empleados](empleados.md) |
 | Clasess | Implementado: registrar, listar, obtener por ID y actualizar | [API de Clasess](clasess.md) |
 | Subclases | Implementado: registrar, listar y obtener por ID; código String basado en la Clasess | [API de Subclases](subclase.md) |
 

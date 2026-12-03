@@ -230,7 +230,7 @@ public class EmpleadoController {
     }
 
     private void addAdminContext(Model model) {
-        model.addAttribute("usuarioNombre", "Admin Tienda Jack");
+        model.addAttribute("usuarioNombre", "Jack Pérez");
         model.addAttribute("usuarioRol", "Administrador");
         model.addAttribute("usuarioFoto", null);
     }

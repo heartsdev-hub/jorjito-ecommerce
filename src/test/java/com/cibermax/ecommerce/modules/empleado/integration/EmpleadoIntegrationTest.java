@@ -31,8 +31,10 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -105,6 +107,18 @@ class EmpleadoIntegrationTest {
                 .andExpect(jsonPath("$.data.content.length()").value(1))
                 .andExpect(jsonPath("$.data.content[0].email").value("empleado@ejemplo.com"))
                 .andExpect(jsonPath("$.data.content[0].password").doesNotExist());
+    }
+
+    @Test
+    void detailView_returnsEmployeeInformationAndNavigationModel() throws Exception {
+        Empleado employee = saveEmployee();
+
+        mockMvc.perform(get("/empleados/{id}", employee.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("empleado/detalle"))
+                .andExpect(model().attributeExists("empleado"))
+                .andExpect(model().attributeExists("rolesDisponibles"))
+                .andExpect(model().attribute("fotoPerfilUrl", (Object) null));
     }
 
     @Test
