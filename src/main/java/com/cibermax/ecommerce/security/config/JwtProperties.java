@@ -20,7 +20,7 @@ public record JwtProperties(
     public JwtProperties {
         issuer = StringUtils.hasText(issuer) ? issuer : "employee-management";
         audience = StringUtils.hasText(audience) ? audience : "admin-panel";
-        accessTokenTtl = accessTokenTtl == null ? Duration.ofMinutes(15) : accessTokenTtl;
+        accessTokenTtl = accessTokenTtl == null ? Duration.ofHours(3) : accessTokenTtl;
         refreshTokenTtl = refreshTokenTtl == null ? Duration.ofDays(7) : refreshTokenTtl;
         keyId = StringUtils.hasText(keyId) ? keyId : "dev-key-1";
         privateKeyPath = privateKeyPath == null ? "" : privateKeyPath.trim();
