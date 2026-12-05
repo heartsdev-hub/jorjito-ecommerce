@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -71,5 +72,27 @@ class MarcaServiceTest {
 
         verify(marcaRepository, never()).saveAndFlush(any(Marca.class));
         verify(marcaMapper, never()).toEntity(any(MarcaCreateRequest.class));
+    }
+
+    @Test
+    @DisplayName("findAll retorna las marcas ordenadas por el repositorio")
+    void findAll_returnsBrands() {
+        UUID firstId = UUID.randomUUID();
+        UUID secondId = UUID.randomUUID();
+        Marca first = new Marca(firstId, "Kingston", null, null);
+        Marca second = new Marca(secondId, "Logitech", null, null);
+        MarcaResponse firstResponse = new MarcaResponse(firstId, "Kingston", null, null);
+        MarcaResponse secondResponse = new MarcaResponse(secondId, "Logitech", null, null);
+
+        when(marcaRepository.findAllByOrderByNombreAsc()).thenReturn(List.of(first, second));
+        when(marcaMapper.toResponse(first)).thenReturn(firstResponse);
+        when(marcaMapper.toResponse(second)).thenReturn(secondResponse);
+
+        ApiResult<List<MarcaResponse>> result = marcaService.findAll();
+
+        assertThat(result.success()).isTrue();
+        assertThat(result.message()).isEqualTo("Marcas obtenidas correctamente");
+        assertThat(result.data()).containsExactly(firstResponse, secondResponse);
+        verify(marcaRepository).findAllByOrderByNombreAsc();
     }
 }

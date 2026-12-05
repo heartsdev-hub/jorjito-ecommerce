@@ -4,10 +4,13 @@ import com.cibermax.ecommerce.config.TestContainersConfig;
 import com.cibermax.ecommerce.modules.marca.entity.Marca;
 import com.cibermax.ecommerce.modules.marca.repository.MarcaRepository;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -16,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -25,10 +29,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import(TestContainersConfig.class)
-@WithMockUser(username = "marca-integration-user", authorities = "MARCA_CREAR")
+@WithMockUser(username = "marca-integration-user", authorities = {"MARCA_CREAR", "MARCA_LISTAR"})
 class MarcaIntegrationTest {
 
     private static final String API_URL = "/api/v1/marcas";
+    private static final String LIST_CACHE = "marcas:list:v1";
 
     @Autowired
     private MockMvc mockMvc;
@@ -36,10 +41,22 @@ class MarcaIntegrationTest {
     @Autowired
     private MarcaRepository marcaRepository;
 
-    @AfterEach
-    void cleanDatabase() {
+    @Autowired
+    private CacheManager cacheManager;
+
+    @BeforeEach
+    void prepareDatabase() {
+        clearCache();
         marcaRepository.deleteAll();
         marcaRepository.flush();
+    }
+
+    @AfterEach
+    void cleanDatabase() {
+        clearCache();
+        marcaRepository.deleteAll();
+        marcaRepository.flush();
+        clearCache();
     }
 
     @Test
@@ -108,8 +125,71 @@ class MarcaIntegrationTest {
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("nombre", "Kingston"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/marcas/nuevo"));
+                .andExpect(redirectedUrl("/marcas"));
 
         assertThat(marcaRepository.existsByNombreIgnoreCase("Kingston")).isTrue();
+    }
+
+    @Test
+    void findAll_returnsPersistedBrandsOrderedByName() throws Exception {
+        marcaRepository.saveAndFlush(new Marca(null, "Logitech", null, null));
+        marcaRepository.saveAndFlush(new Marca(null, "Kingston", null, null));
+
+        mockMvc.perform(get(API_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0].nombre").value("Kingston"))
+                .andExpect(jsonPath("$.data[1].nombre").value("Logitech"));
+    }
+
+    @Test
+    void findAll_returnsEmptyListWhenThereAreNoBrands() throws Exception {
+        mockMvc.perform(get(API_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    void findAll_usesRedisCache() throws Exception {
+        marcaRepository.saveAndFlush(new Marca(null, "Logitech", null, null));
+
+        mockMvc.perform(get(API_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].nombre").value("Logitech"));
+
+        marcaRepository.deleteAll();
+        marcaRepository.flush();
+
+        mockMvc.perform(get(API_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].nombre").value("Logitech"));
+
+        Cache cache = cacheManager.getCache(LIST_CACHE);
+        assertThat(cache).isNotNull();
+        assertThat(cache.get("all")).isNotNull();
+    }
+
+    @Test
+    void create_evictsListCache() throws Exception {
+        marcaRepository.saveAndFlush(new Marca(null, "Logitech", null, null));
+        mockMvc.perform(get(API_URL)).andExpect(status().isOk());
+
+        mockMvc.perform(post(API_URL)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Kingston\"}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get(API_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(2));
+    }
+
+    private void clearCache() {
+        Cache cache = cacheManager.getCache(LIST_CACHE);
+        if (cache != null) {
+            cache.clear();
+        }
     }
 }

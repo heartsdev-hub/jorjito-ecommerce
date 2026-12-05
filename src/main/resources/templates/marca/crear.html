@@ -18,7 +18,6 @@
                     <div>
                         <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">Catálogos / Marcas</p>
                         <h1 class="text-2xl font-semibold tracking-tight text-[var(--admin-foreground)] sm:text-3xl">Registrar marca</h1>
-                        <p class="mt-2 max-w-2xl text-sm text-[var(--admin-muted)]">Añade una marca al catálogo para asociarla posteriormente con tus productos.</p>
                     </div>
                     <a class="inline-flex items-center gap-2 text-sm font-medium text-[var(--admin-muted)] transition hover:text-[var(--admin-foreground)]" th:href="@{/admin/menu}" href="/admin/menu">
                         <span aria-hidden="true">←</span>
@@ -52,10 +51,6 @@
                     </div>
 
                     <div class="brand-form-footer">
-                        <div class="flex items-center gap-2 text-xs text-[var(--admin-muted)]">
-                            <span class="brand-status-dot" aria-hidden="true"></span>
-                            Lista para registrar
-                        </div>
                         <div class="flex flex-col-reverse gap-3 sm:flex-row">
                             <a class="brand-secondary-button justify-center" th:href="@{/admin/menu}" href="/admin/menu">Cancelar</a>
                             <button class="brand-primary-button justify-center" type="submit">
@@ -66,16 +61,6 @@
                     </div>
                 </form>
 
-                <div class="mt-5 grid gap-4 md:grid-cols-3">
-                    <div class="brand-tip-card md:col-span-2">
-                        <span class="brand-tip-icon" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 12.5a8.5 8.5 0 1 1-5-7.7"></path><path d="m16 4 4 1-1 4"></path><path d="M8 12h8M12 8v8"></path></svg></span>
-                        <div><h3>Catálogo consistente</h3><p>Registrar nombres únicos evita duplicados y mantiene ordenadas las futuras relaciones con productos.</p></div>
-                    </div>
-                    <div class="brand-tip-card">
-                        <span class="brand-tip-icon brand-tip-icon-blue" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17.5v-11Z"></path><path d="M8 8h8M8 12h5"></path></svg></span>
-                        <div><h3>Un solo paso</h3><p>Después podrás gestionar sus productos desde el catálogo.</p></div>
-                    </div>
-                </div>
             </div>
         </main>
         <footer th:replace="~{fragments/admin-footer :: footer}"></footer>

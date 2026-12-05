@@ -42,6 +42,10 @@ public class RedisCacheConfig {
                 .withCacheConfiguration(
                         "categorias:id:v3",
                         jsonConfig.entryTtl(Duration.ofMinutes(30))
+                )
+                .withCacheConfiguration(
+                        "marcas:list:v1",
+                        jsonConfig.entryTtl(Duration.ofMinutes(10))
                 );
     }
 }

@@ -8,7 +8,11 @@ import com.cibermax.ecommerce.modules.marca.repository.MarcaRepository;
 import com.cibermax.ecommerce.shared.exception.DuplicateResourceException;
 import com.cibermax.ecommerce.shared.response.ApiResult;
 import org.springframework.stereotype.Service;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class MarcaService {
@@ -21,6 +25,7 @@ public class MarcaService {
         this.marcaMapper = marcaMapper;
     }
 
+    @CacheEvict(cacheNames = "marcas:list:v1", key = "'all'")
     @Transactional
     public ApiResult<MarcaResponse> create(MarcaCreateRequest request) {
         String nombre = request.nombre().trim();
@@ -35,5 +40,16 @@ public class MarcaService {
                 "Marca creada correctamente",
                 marcaMapper.toResponse(saved)
         );
+    }
+
+    @Cacheable(cacheNames = "marcas:list:v1", key = "'all'", sync = true)
+    @Transactional(readOnly = true)
+    public ApiResult<List<MarcaResponse>> findAll() {
+        List<MarcaResponse> marcas = marcaRepository.findAllByOrderByNombreAsc()
+                .stream()
+                .map(marcaMapper::toResponse)
+                .toList();
+
+        return ApiResult.success("Marcas obtenidas correctamente", marcas);
     }
 }

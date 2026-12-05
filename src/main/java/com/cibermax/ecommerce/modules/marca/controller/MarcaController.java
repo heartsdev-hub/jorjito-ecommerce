@@ -26,8 +26,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
-@Tag(name = "Marcas", description = "API REST para registrar marcas del ecommerce")
+@Tag(name = "Marcas", description = "API REST para registrar y listar marcas del ecommerce")
 public class MarcaController {
 
     private final MarcaService marcaService;
@@ -63,6 +65,29 @@ public class MarcaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(marcaService.create(request));
     }
 
+    @Operation(
+            summary = "Listar marcas",
+            description = "Obtiene todas las marcas ordenadas alfabéticamente por nombre."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Marcas obtenidas correctamente"),
+            @ApiResponse(responseCode = "500", description = "Error interno del servidor")
+    })
+    @GetMapping("/api/v1/marcas")
+    @ResponseBody
+    @PreAuthorize("hasAuthority('MARCA_LISTAR')")
+    public ResponseEntity<ApiResult<List<MarcaResponse>>> findAll() {
+        return ResponseEntity.ok(marcaService.findAll());
+    }
+
+    @GetMapping("/marcas")
+    @PreAuthorize("hasAuthority('MARCA_LISTAR')")
+    public String viewList(Model model) {
+        addAdminContext(model);
+        model.addAttribute("marcas", marcaService.findAll().data());
+        return "marca/listar";
+    }
+
     @GetMapping("/marcas/nuevo")
     @PreAuthorize("hasAuthority('MARCA_CREAR')")
     public String viewCreate(Model model) {
@@ -89,7 +114,7 @@ public class MarcaController {
         try {
             marcaService.create(new MarcaCreateRequest(form.getNombre()));
             redirectAttributes.addFlashAttribute("success", "Marca registrada correctamente");
-            return "redirect:/marcas/nuevo";
+            return "redirect:/marcas";
         } catch (RuntimeException exception) {
             model.addAttribute(
                     "error",

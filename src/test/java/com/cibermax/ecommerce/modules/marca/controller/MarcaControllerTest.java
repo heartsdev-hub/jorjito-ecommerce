@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(MarcaController.class)
 @Import(GlobalExceptionHandler.class)
-@WithMockUser(username = "marca-test", authorities = "MARCA_CREAR")
+@WithMockUser(username = "marca-test", authorities = {"MARCA_CREAR", "MARCA_LISTAR"})
 class MarcaControllerTest {
 
     @Autowired
@@ -82,11 +82,47 @@ class MarcaControllerTest {
     }
 
     @Test
+    void findAll_returnsOkWithBrands() throws Exception {
+        MarcaResponse response = new MarcaResponse(UUID.randomUUID(), "Logitech", null, null);
+        when(marcaService.findAll()).thenReturn(ApiResult.success(
+                "Marcas obtenidas correctamente", java.util.List.of(response)
+        ));
+
+        mockMvc.perform(get("/api/v1/marcas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data[0].nombre").value("Logitech"));
+    }
+
+    @Test
+    void findAll_returnsEmptyList() throws Exception {
+        when(marcaService.findAll()).thenReturn(ApiResult.success(
+                "Marcas obtenidas correctamente", java.util.List.of()
+        ));
+
+        mockMvc.perform(get("/api/v1/marcas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
     void viewCreate_exposesBrandForm() throws Exception {
         mockMvc.perform(get("/marcas/nuevo"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("marca/crear"))
                 .andExpect(model().attributeExists("marca"));
+    }
+
+    @Test
+    void viewList_exposesBrands() throws Exception {
+        when(marcaService.findAll()).thenReturn(ApiResult.success(
+                "Marcas obtenidas correctamente", java.util.List.of()
+        ));
+
+        mockMvc.perform(get("/marcas"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("marca/listar"))
+                .andExpect(model().attributeExists("marcas"));
     }
 
     @Test
@@ -99,6 +135,6 @@ class MarcaControllerTest {
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("nombre", "Logitech"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/marcas/nuevo"));
+                .andExpect(redirectedUrl("/marcas"));
     }
 }

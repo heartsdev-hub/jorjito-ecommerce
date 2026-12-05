@@ -677,10 +677,118 @@
         background: rgba(16, 185, 129, 0.2);
     }
 
-    .brand-form-card,
-    .brand-tip-card {
+    .brand-form-card {
         background: var(--admin-surface);
         border-color: var(--admin-border);
+    }
+
+    .brand-list-card {
+        background: var(--admin-surface);
+        border-color: var(--admin-border);
+    }
+
+    .brand-list-toolbar {
+        align-items: center;
+        border-bottom: 1px solid var(--admin-border);
+        display: flex;
+        gap: 1rem;
+        justify-content: space-between;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .brand-list-toolbar h2 {
+        color: #a9c8f6;
+        font-size: 0.95rem;
+        font-weight: 700;
+    }
+
+    .brand-list-toolbar p,
+    .brand-list-footer {
+        color: var(--admin-muted);
+        font-size: 0.78rem;
+        line-height: 1.6;
+        margin-top: 0.35rem;
+    }
+
+    .brand-search {
+        background: var(--admin-surface-raised);
+        border-color: var(--admin-border);
+    }
+
+    .brand-search:focus-within {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+    }
+
+    .brand-table thead {
+        background: color-mix(in srgb, var(--admin-surface-raised) 78%, transparent);
+    }
+
+    .brand-table th {
+        color: var(--admin-muted);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        padding: 0.9rem 1.25rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .brand-table td {
+        border-top: 1px solid var(--admin-border);
+        padding: 1rem 1.25rem;
+        vertical-align: middle;
+    }
+
+    .brand-table tbody tr[data-search] {
+        transition: background 140ms ease;
+    }
+
+    .brand-table tbody tr[data-search]:hover {
+        background: color-mix(in srgb, var(--admin-surface-raised) 58%, transparent);
+    }
+
+    .brand-index {
+        align-items: center;
+        background: var(--admin-surface-raised);
+        border: 1px solid var(--admin-border);
+        border-radius: 0.45rem;
+        color: var(--admin-muted);
+        display: inline-flex;
+        font-size: 0.72rem;
+        height: 1.8rem;
+        justify-content: center;
+        width: 1.8rem;
+    }
+
+    .brand-avatar {
+        align-items: center;
+        background: rgba(59, 130, 246, 0.15);
+        border: 1px solid rgba(96, 165, 250, 0.24);
+        border-radius: 0.55rem;
+        color: #9bc5ff;
+        display: inline-flex;
+        flex: 0 0 auto;
+        font-size: 0.85rem;
+        font-weight: 800;
+        height: 2.35rem;
+        justify-content: center;
+        width: 2.35rem;
+    }
+
+    .brand-empty-state {
+        color: var(--admin-muted);
+        padding: 3rem 1.5rem !important;
+        text-align: center;
+    }
+
+    .brand-list-footer {
+        align-items: center;
+        border-top: 1px solid var(--admin-border);
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0;
+        padding: 1rem 1.5rem;
     }
 
     .brand-form-heading {
@@ -692,15 +800,13 @@
         padding: 1.3rem 1.5rem;
     }
 
-    .brand-form-heading h2,
-    .brand-tip-card h3 {
+    .brand-form-heading h2 {
         color: #a9c8f6;
         font-size: 0.95rem;
         font-weight: 700;
     }
 
-    .brand-form-heading p,
-    .brand-tip-card p {
+    .brand-form-heading p {
         color: var(--admin-muted);
         font-size: 0.78rem;
         line-height: 1.6;
@@ -799,14 +905,6 @@
         padding: 1rem 1.5rem;
     }
 
-    .brand-status-dot {
-        background: #34d399;
-        border-radius: 999px;
-        box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.1);
-        height: 0.45rem;
-        width: 0.45rem;
-    }
-
     .brand-primary-button,
     .brand-secondary-button {
         align-items: center;
@@ -862,33 +960,16 @@
         color: #fda4af;
     }
 
-    .brand-tip-card {
-        align-items: flex-start;
-        border: 1px solid var(--admin-border);
-        border-radius: 0.75rem;
-        display: flex;
-        gap: 0.8rem;
-        padding: 1rem 1.1rem;
-    }
-
-    .brand-tip-icon {
-        align-items: center;
-        background: rgba(52, 211, 153, 0.12);
-        border-radius: 0.55rem;
-        color: #6ee7b7;
-        display: inline-flex;
-        flex: 0 0 auto;
-        height: 2.25rem;
-        justify-content: center;
-        width: 2.25rem;
-    }
-
-    .brand-tip-icon-blue {
-        background: rgba(96, 165, 250, 0.12);
-        color: #93c5fd;
-    }
-
     @media (max-width: 639px) {
+        .brand-list-toolbar {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .brand-search {
+            max-width: none;
+        }
+
         .brand-form-footer {
             align-items: stretch;
             flex-direction: column;
