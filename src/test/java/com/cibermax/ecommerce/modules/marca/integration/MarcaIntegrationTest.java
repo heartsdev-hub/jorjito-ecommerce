@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -29,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import(TestContainersConfig.class)
-@WithMockUser(username = "marca-integration-user", authorities = {"MARCA_CREAR", "MARCA_LISTAR"})
+@WithMockUser(username = "marca-integration-user", authorities = {"MARCA_CREAR", "MARCA_LISTAR", "MARCA_ACTUALIZAR"})
 class MarcaIntegrationTest {
 
     private static final String API_URL = "/api/v1/marcas";
@@ -184,6 +185,86 @@ class MarcaIntegrationTest {
         mockMvc.perform(get(API_URL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(2));
+    }
+
+    @Test
+    void update_persistsBrandAndEvictsListCache() throws Exception {
+        Marca saved = marcaRepository.saveAndFlush(new Marca(null, "Logitech", null, null));
+
+        mockMvc.perform(get(API_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].nombre").value("Logitech"));
+
+        mockMvc.perform(put(API_URL + "/" + saved.getId())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Logitech G\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Marca actualizada correctamente"))
+                .andExpect(jsonPath("$.data.id").value(saved.getId().toString()))
+                .andExpect(jsonPath("$.data.nombre").value("Logitech G"));
+
+        Marca updated = marcaRepository.findById(saved.getId()).orElseThrow();
+        assertThat(updated.getNombre()).isEqualTo("Logitech G");
+        assertThat(updated.getUpdatedAt()).isNotNull();
+
+        mockMvc.perform(get(API_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].nombre").value("Logitech G"));
+    }
+
+    @Test
+    void update_rejectsDuplicateName() throws Exception {
+        Marca first = marcaRepository.saveAndFlush(new Marca(null, "Logitech", null, null));
+        marcaRepository.saveAndFlush(new Marca(null, "Kingston", null, null));
+
+        mockMvc.perform(put(API_URL + "/" + first.getId())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\" kingston \"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+
+        assertThat(marcaRepository.findById(first.getId()).orElseThrow().getNombre())
+                .isEqualTo("Logitech");
+    }
+
+    @Test
+    void update_returnsNotFound() throws Exception {
+        mockMvc.perform(put(API_URL + "/" + java.util.UUID.randomUUID())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"Logitech G\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void update_rejectsBlankName() throws Exception {
+        Marca saved = marcaRepository.saveAndFlush(new Marca(null, "Logitech", null, null));
+
+        mockMvc.perform(put(API_URL + "/" + saved.getId())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"   \"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.nombre").value("El nombre de la marca es obligatorio"));
+    }
+
+    @Test
+    void updateFromForm_persistsBrandAndRedirects() throws Exception {
+        Marca saved = marcaRepository.saveAndFlush(new Marca(null, "Logitech", null, null));
+
+        mockMvc.perform(post("/marcas/" + saved.getId())
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("nombre", "Logitech G"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/marcas"));
+
+        assertThat(marcaRepository.findById(saved.getId()).orElseThrow().getNombre())
+                .isEqualTo("Logitech G");
     }
 
     private void clearCache() {

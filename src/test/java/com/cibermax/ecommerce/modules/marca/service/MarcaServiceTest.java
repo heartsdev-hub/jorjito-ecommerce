@@ -1,6 +1,7 @@
 package com.cibermax.ecommerce.modules.marca.service;
 
 import com.cibermax.ecommerce.modules.marca.dto.request.MarcaCreateRequest;
+import com.cibermax.ecommerce.modules.marca.dto.request.MarcaUpdateRequest;
 import com.cibermax.ecommerce.modules.marca.dto.response.MarcaResponse;
 import com.cibermax.ecommerce.modules.marca.entity.Marca;
 import com.cibermax.ecommerce.modules.marca.mapper.MarcaMapper;
@@ -16,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -94,5 +96,44 @@ class MarcaServiceTest {
         assertThat(result.message()).isEqualTo("Marcas obtenidas correctamente");
         assertThat(result.data()).containsExactly(firstResponse, secondResponse);
         verify(marcaRepository).findAllByOrderByNombreAsc();
+    }
+
+    @Test
+    @DisplayName("update modifica una marca y recorta espacios externos")
+    void update_savesBrand() {
+        UUID id = UUID.randomUUID();
+        Instant timestamp = Instant.parse("2026-01-01T10:00:00Z");
+        Marca entity = new Marca(id, "Logitech", timestamp, timestamp);
+        Marca saved = new Marca(id, "Logitech G", timestamp, timestamp.plusSeconds(60));
+        MarcaResponse response = new MarcaResponse(id, "Logitech G", timestamp, timestamp.plusSeconds(60));
+
+        when(marcaRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(marcaRepository.existsByNombreIgnoreCaseAndIdNot("Logitech G", id)).thenReturn(false);
+        when(marcaRepository.saveAndFlush(entity)).thenReturn(saved);
+        when(marcaMapper.toResponse(saved)).thenReturn(response);
+
+        ApiResult<MarcaResponse> result = marcaService.update(id, new MarcaUpdateRequest("  Logitech G  "));
+
+        assertThat(result.success()).isTrue();
+        assertThat(result.message()).isEqualTo("Marca actualizada correctamente");
+        assertThat(result.data()).isEqualTo(response);
+        verify(marcaMapper).updateEntity(new MarcaUpdateRequest("Logitech G"), entity);
+        verify(marcaRepository).saveAndFlush(entity);
+    }
+
+    @Test
+    @DisplayName("update rechaza un nombre duplicado sin persistir")
+    void update_rejectsDuplicateName() {
+        UUID id = UUID.randomUUID();
+        Marca entity = new Marca(id, "Logitech", null, null);
+        when(marcaRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(marcaRepository.existsByNombreIgnoreCaseAndIdNot("Kingston", id)).thenReturn(true);
+
+        assertThatThrownBy(() -> marcaService.update(id, new MarcaUpdateRequest("Kingston")))
+                .isInstanceOf(DuplicateResourceException.class)
+                .hasMessage("Ya existe otra marca con el nombre indicado");
+
+        verify(marcaRepository, never()).saveAndFlush(any(Marca.class));
+        verify(marcaMapper, never()).updateEntity(any(MarcaUpdateRequest.class), any(Marca.class));
     }
 }
