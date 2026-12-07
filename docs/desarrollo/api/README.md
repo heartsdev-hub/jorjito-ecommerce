@@ -25,5 +25,6 @@ El puerto `8989` corresponde al valor de referencia definido en `.env.example`; 
 | Empleados | Implementado: listado, detalle, edición, fotografía, estado y roles | [API y vista de Empleados](empleados.md) |
 | Clasess | Implementado: registrar, listar, obtener por ID y actualizar | [API de Clasess](clasess.md) |
 | Subclases | Implementado: registrar, listar y obtener por ID; código String basado en la Clasess | [API de Subclases](subclase.md) |
+| Marcas | Implementado: registrar, listar y actualizar marcas | [API de Marcas](marcas.md) |
 
 No se encontraron controladores REST implementados para Productos, Subcategorías, Usuarios, Inventario, Pedidos, Pagos, Reportes u otros módulos durante la revisión actual. Sus archivos de documentación existentes se conservan sin contenido hasta que haya código verificable que documentar.

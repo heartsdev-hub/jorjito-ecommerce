@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar marca | Tienda Jack</title>
+    <link rel="stylesheet" th:href="@{/css/tailwind.css}" href="/css/tailwind.css">
+</head>
+<body class="admin-shell min-h-screen" data-theme="dark">
+<div class="flex min-h-screen flex-col lg:flex-row">
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar}"></aside>
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/admin-header :: header}"></header>
+
+        <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-[1600px]">
+                <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                        <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">Catálogos / Marcas</p>
+                        <h1 class="text-2xl font-semibold tracking-tight text-[var(--admin-foreground)] sm:text-3xl">Registrar marca</h1>
+                    </div>
+                    <a class="inline-flex items-center gap-2 text-sm font-medium text-[var(--admin-muted)] transition hover:text-[var(--admin-foreground)]" th:href="@{/admin/menu}" href="/admin/menu">
+                        <span aria-hidden="true">←</span>
+                        Volver al dashboard
+                    </a>
+                </div>
+
+                <p th:if="${error}" class="brand-alert brand-alert-error mb-4" th:text="${error}" role="alert"></p>
+                <p th:if="${success}" class="brand-alert brand-alert-success mb-4" th:text="${success}" role="status"></p>
+
+                <form class="brand-form-card overflow-hidden rounded-xl border" th:action="@{/marcas}" th:object="${marca}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <div class="brand-form-heading">
+                        <div>
+                            <h2>Información de la marca</h2>
+                            <p>El nombre será único dentro del catálogo. Los espacios externos se ajustan automáticamente.</p>
+                        </div>
+                        <span class="brand-form-step">01 <span>/ 01</span></span>
+                    </div>
+
+                    <div class="brand-form-body">
+                        <div class="brand-form-field max-w-3xl">
+                            <label class="brand-form-label" for="nombre">Nombre de la marca <span>*</span></label>
+                            <div class="relative">
+                                <input id="nombre" class="brand-form-control pr-20" th:field="*{nombre}" type="text" maxlength="100" placeholder="Ej. Logitech" autocomplete="off" required autofocus>
+                                <span id="nombreContador" class="brand-character-count" aria-live="polite">0 / 100</span>
+                            </div>
+                            <small class="brand-form-hint">Usa el nombre comercial con el que la marca se reconoce en el catálogo.</small>
+                            <small class="brand-form-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></small>
+                        </div>
+                    </div>
+
+                    <div class="brand-form-footer">
+                        <div class="flex flex-col-reverse gap-3 sm:flex-row">
+                            <a class="brand-secondary-button justify-center" th:href="@{/admin/menu}" href="/admin/menu">Cancelar</a>
+                            <button class="brand-primary-button justify-center" type="submit">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                                Registrar marca
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </main>
+        <footer th:replace="~{fragments/admin-footer :: footer}"></footer>
+    </div>
+</div>
+<script th:src="@{/js/admin-shell.js}" src="/js/admin-shell.js"></script>
+<script th:src="@{/js/marca-crear.js}" src="/js/marca-crear.js"></script>
+</body>
+</html>

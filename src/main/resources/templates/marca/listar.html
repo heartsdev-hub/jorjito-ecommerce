@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marcas | Tienda Jack</title>
+    <link rel="stylesheet" th:href="@{/css/tailwind.css}" href="/css/tailwind.css">
+</head>
+<body class="admin-shell min-h-screen" data-theme="dark">
+<div class="flex min-h-screen flex-col lg:flex-row">
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar}"></aside>
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header th:replace="~{fragments/admin-header :: header}"></header>
+
+        <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-[1600px]">
+                <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                        <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">Catálogos</p>
+                        <h1 class="text-2xl font-semibold tracking-tight text-[var(--admin-foreground)] sm:text-3xl">Marcas</h1>
+                        <p class="mt-2 text-sm text-[var(--admin-muted)]">Consulta las marcas disponibles para el catálogo de productos.</p>
+                    </div>
+                    <a class="brand-primary-button justify-center" th:href="@{/marcas/nuevo}" href="/marcas/nuevo">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                        Registrar marca
+                    </a>
+                </div>
+
+                <p th:if="${success}" class="brand-alert brand-alert-success mb-4" th:text="${success}" role="status"></p>
+                <p th:if="${error}" class="brand-alert brand-alert-error mb-4" th:text="${error}" role="alert"></p>
+
+                <section class="brand-list-card overflow-hidden rounded-xl border" aria-labelledby="marcas-title">
+                    <div class="brand-list-toolbar">
+                        <div>
+                            <h2 id="marcas-title">Listado de marcas</h2>
+                            <p>Ordenadas alfabéticamente para facilitar la consulta.</p>
+                        </div>
+                        <label class="brand-search flex h-10 w-full max-w-sm items-center gap-3 rounded-lg border px-3.5" for="marca-search">
+                            <svg class="h-4 w-4 shrink-0 text-[var(--admin-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                            <input id="marca-search" class="min-w-0 flex-1 bg-transparent text-sm text-[var(--admin-foreground)] outline-none placeholder:text-[var(--admin-muted)]" type="search" placeholder="Buscar marca..." autocomplete="off">
+                        </label>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="brand-table min-w-[620px] w-full text-left">
+                            <thead>
+                            <tr>
+                                <th scope="col" class="w-16">#</th>
+                                <th scope="col">Marca</th>
+                                <th scope="col">Fecha de registro</th>
+                                <th scope="col" class="text-right">Acciones</th>
+                            </tr>
+                            </thead>
+                            <tbody id="marcasTableBody">
+                            <tr th:each="marca, estado : ${marcas}" th:attr="data-search=${marca.nombre}">
+                                <td><span class="brand-index" th:text="${estado.count}">1</span></td>
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <span class="brand-avatar" th:text="${#strings.substring(marca.nombre, 0, 1).toUpperCase()}">L</span>
+                                        <span class="font-semibold text-[var(--admin-foreground)]" th:text="${marca.nombre}">Logitech</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <time class="text-sm text-[var(--admin-muted)]" th:if="${marca.createdAt != null}" th:datetime="${marca.createdAt}" th:text="${#temporals.format(marca.createdAt, 'dd/MM/yyyy HH:mm')}">04/12/2026 10:30</time>
+                                    <span class="text-sm text-[var(--admin-muted)]" th:unless="${marca.createdAt != null}">Sin fecha</span>
+                                </td>
+                                <td class="text-right">
+                                    <a class="brand-table-action" th:href="@{/marcas/{id}/editar(id=${marca.id})}" th:aria-label="|Editar ${marca.nombre}|" href="#">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+                                        Editar
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(marcas)}" data-empty-row>
+                                <td colspan="4" class="brand-empty-state">No hay marcas registradas.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="brand-list-footer">
+                        <p id="marca-count" th:text="${#lists.size(marcas) == 1 ? '1 marca registrada' : #lists.size(marcas) + ' marcas registradas'}">0 marcas registradas</p>
+                        <p id="marca-no-results" class="hidden">No se encontraron marcas con esa búsqueda.</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/admin-footer :: footer}"></footer>
+    </div>
+</div>
+<script th:src="@{/js/admin-shell.js}" src="/js/admin-shell.js"></script>
+<script th:src="@{/js/marca-lista.js}" src="/js/marca-lista.js"></script>
+</body>
+</html>
